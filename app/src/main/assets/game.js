@@ -14,7 +14,7 @@ function reset(id=current,seed=id===current?variantSeed:0){
  exitPlayback(false);lookMode=false;$('workspace').classList.remove('look-mode');
  mirrorLock=examDrive&&viewMode==='mirrors';
  current=id;sc=seed?T.variantScenario(id,seed):T.scenario(id);variantSeed=sc.seed||0;s=T.initial(id,sc);s.requireSecure=examDrive;s.signaled=false;s.variantSeed=variantSeed;s.mirrorTime=0;s.mirrorExam=mirrorLock;trace=[];lastTrace=null;noticeOverride='';noticeUntil=0;input={gas:false,brake:false};left=right=false;wheelPointer=null;
- DriveConsole.prepare();lesson=T.demo(id,sc);recording=[{...s}];recordAt=0;completionRecorded=false;zoom=1;mirrorFocus=null;
+ DriveConsole.prepare();lesson=T.demo(id,sc);recording=[Review.record()];recordAt=0;completionRecorded=false;zoom=1;mirrorFocus=null;
  document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'));
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
  $('overlay').hidden=true;resize();update();
@@ -62,7 +62,7 @@ wheel.addEventListener('pointermove',e=>{
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])wheel.addEventListener(type,e=>{if(e.pointerId===wheelPointer)wheelPointer=null;});
 const controls=['ArrowLeft','ArrowRight','ArrowDown',' ','c','C','1','2','3','p','P'];
-window.addEventListener('keydown',e=>{if(DriveConsole.paused()||activePage!=='drive'||playback||lookMode||!controls.includes(e.key))return;e.preventDefault();
+window.addEventListener('keydown',e=>{if(DriveConsole.paused()||Review.paused()||activePage!=='drive'||playback||lookMode||!controls.includes(e.key))return;e.preventDefault();
  if(e.key==='ArrowLeft')left=true;if(e.key==='ArrowRight')right=true;if(e.key===' ')input.gas=true;if(e.key==='ArrowDown')input.brake=true;
  if(e.key.toLowerCase()==='c')DriveConsole.center();if(e.key.toLowerCase()==='p'&&!e.repeat)reset();if(e.key==='1')setGear('D');if(e.key==='2')setGear('N');if(e.key==='3')setGear('R');
 });
@@ -205,8 +205,9 @@ function drawTracks(){
  }
 }
 function draw(){
- if(!vw||!vh)return;ctx.setTransform(dpr,0,0,dpr,0,0);if(viewMode==='mirrors'&&!lookMode){mirrorPanels=TruckMirrors.render(ctx,vw,vh,s,sc,{wide:mirrorWide,focus:mirrorFocus,replay:!!playback});return;}camera();ctx.fillStyle='#26353b';ctx.fillRect(0,0,vw,vh);ctx.translate(ox,oy);ctx.scale(scale,scale);drawYard();drawTracks();drawTrailer();drawTractor();
+ if(!vw||!vh)return;ctx.setTransform(dpr,0,0,dpr,0,0);if(viewMode==='mirrors'&&!lookMode){mirrorPanels=TruckMirrors.render(ctx,vw,vh,s,sc,{wide:mirrorWide,focus:mirrorFocus,replay:!!playback,yaw:Review.settings()});Review.atmosphere(mirrorPanels);return;}camera();ctx.fillStyle='#26353b';ctx.fillRect(0,0,vw,vh);ctx.translate(ox,oy);ctx.scale(scale,scale);drawYard();drawTracks();drawTrailer();drawTractor();
  if(s.hit){const h=T.hitch(s);circle(h.x,h.y,.45,'#f15e4a88','#ffac8b');}
+ Review.atmosphere();
 }
 function update(){
  DriveConsole.display();
@@ -241,6 +242,7 @@ function update(){
   $('coachTitle').textContent='第 '+number+'/'+lesson.steps.length+' 段 · '+(step.gear==='R'?'倒车':'前进')+' · '+(deg<-.5?'左转 ':deg>.5?'右转 ':'回正 ')+Math.abs(Math.round(deg))+'°';
   $('coachDetail').textContent=drift>1.2?'已偏离参考路线 '+drift.toFixed(1)+'m，先停车观察。':'本段剩余约 '+Math.max(0,step.end-nearest.distance).toFixed(1)+'m · 参考转角并非实际考试要求';
  }else $('coachCard').hidden=true;
+ Review.show();
  if(!playback&&s.complete&&$('overlay').hidden){const m=T.goalMetrics(s,sc.goal),score=Math.max(0,100-s.contacts*12-s.adjustments*2);$('result').textContent='游戏评分 '+score+'/100 · 耗时 '+fmtTime(s.elapsed)+' · 碰撞 '+s.contacts+' · 前进修正 '+s.adjustments+' · 最大夹角 '+Math.round(s.maxArt||0)+'°'+(m?' · 横向偏差 '+Math.abs(m.lateral).toFixed(2)+'m':'')+' · 镜面训练时间 '+Math.round(100*(s.mirrorTime||0)/Math.max(.01,s.elapsed))+'%'+(sc.variant?' · 随机场 #'+String(variantSeed).slice(-5):'')+'。仅为本游戏评分。';$('overlay').hidden=false;if(!completionRecorded&&window.TrainingUI)window.TrainingUI.recordDrive(current,examDrive,s);completionRecorded=true;}
 }
 function exitPlayback(showResult=true){
@@ -253,23 +255,24 @@ function startPlayback(kind){
  if(!samples||samples.length<2)return;
  const start=samples[0].elapsed,duration=Math.max(.1,samples[samples.length-1].elapsed-start);
  playback={kind,samples:samples.slice(),start,duration,time:0,rate:1,playing:true,index:0};
- $('overlay').hidden=true;$('replayBar').hidden=false;$('workspace').classList.add('replaying');$('replayRate').textContent='1×';$('replayPlay').textContent='暂停';input.gas=false;input.brake=false;left=right=false;
+ Review.prepare(playback);$('overlay').hidden=true;$('replayBar').hidden=false;$('workspace').classList.add('replaying');$('replayRate').textContent='1×';$('replayPlay').textContent='暂停';input.gas=false;input.brake=false;left=right=false;
 }
 $('zoomBtn').onclick=()=>{if(!lookMode){if(viewMode==='mirrors')mirrorWide=!mirrorWide;else zoom=zoom===1?1.5:zoom===1.5?2:1;draw();update();}};
 $('crawlBtn').onclick=()=>{creep=!creep;update();};
-$('coachBtn').onclick=()=>{if(!examDrive&&lesson){coachOn=!coachOn;draw();update();}};
-$('demoBtn').onclick=()=>{if(!examDrive){coachOn=true;startPlayback('demo');}};
+$('coachBtn').onclick=()=>{if(!examDrive&&lesson){Review.off();coachOn=!coachOn;draw();update();}};
+$('demoBtn').onclick=()=>{if(!examDrive){Review.off();coachOn=true;startPlayback('demo');}};
 $('replayBtn').onclick=()=>startPlayback('record');$('resultReplay').onclick=()=>startPlayback('record');
-$('replayExit').onclick=()=>exitPlayback();$('replayPlay').onclick=()=>{if(!playback)return;if(playback.time>=playback.duration){playback.time=0;playback.index=0;}playback.playing=!playback.playing;$('replayPlay').textContent=playback.playing?'暂停':'播放';};
+$('replayExit').onclick=()=>exitPlayback();$('replayPlay').onclick=()=>{if(!playback)return;if(!playback.playing&&playback.mark)Review.clear(playback);if(playback.time>=playback.duration){playback.time=0;playback.index=0;}playback.playing=!playback.playing;$('replayPlay').textContent=playback.playing?'暂停':'播放';};
 $('replayRate').onclick=()=>{if(playback){playback.rate=playback.rate===1?2:playback.rate===2?4:1;$('replayRate').textContent=playback.rate+'×';}};
-$('replaySeek').oninput=()=>{if(playback){playback.time=playback.duration*Number($('replaySeek').value)/1000;playback.index=0;playback.playing=false;$('replayPlay').textContent='播放';}};
+$('replaySeek').oninput=()=>{if(playback){Review.clear(playback);playback.time=playback.duration*Number($('replaySeek').value)/1000;playback.index=0;playback.playing=false;$('replayPlay').textContent='播放';}};
 let last=performance.now(),acc=0,started=false;
 function frame(t){
  const delta=Math.min(.1,(t-last)/1000);last=t;
  if(activePage==='drive'){
-  if(DriveConsole.paused()){acc=0;requestAnimationFrame(frame);return;}
+  if(DriveConsole.paused()||Review.paused()){acc=0;requestAnimationFrame(frame);return;}
   if(playback){
    const p=playback;if(p.playing)p.time=Math.min(p.duration,p.time+delta*p.rate);
+   if(p.mark&&p.time>=p.until){p.time=p.until;p.playing=false;$('reviewSelect').value='';$('replayPlay').textContent='播放';}
    if(p.time>=p.duration){p.playing=false;$('replayPlay').textContent='播放';}
    while(p.index+1<p.samples.length&&p.samples[p.index+1].elapsed<=p.start+p.time+.0001)p.index++;
    $('replaySeek').value=Math.round(1000*p.time/p.duration);$('replayTime').textContent=fmtTime(p.time)+' / '+fmtTime(p.duration);
@@ -280,7 +283,7 @@ function frame(t){
     DriveConsole.steering(1/60);DriveConsole.tick(1/60);
     input.limit=creep ? .4 : 1;
     if(input.gas||Math.abs(s.v)>.01||s.distance>.001||T.fits(s,sc.goal)){const before=s.elapsed;T.step(s,1/60,input,sc);if(viewMode==='mirrors')s.mirrorTime+=(s.elapsed-before);}
-    if(s.elapsed-recordAt>=.16||s.complete){recording.push({...s});recordAt=s.elapsed;if(recording.length>7500)recording.shift();}
+    if(s.elapsed-recordAt>=.16||s.complete||s.contacts!==recording[recording.length-1].contacts){recording.push(Review.record());recordAt=s.elapsed;if(recording.length>7500)recording.shift();}
     const h=T.hitch(s),p={x:h.x+T.D.trailerRear*Math.cos(s.phi),y:h.y+T.D.trailerRear*Math.sin(s.phi)};
     if(!lastTrace||Math.hypot(p.x-lastTrace.x,p.y-lastTrace.y)>.18){trace.push(p);lastTrace=p;if(trace.length>2500)trace.shift();}
    }
@@ -291,4 +294,4 @@ function frame(t){
  requestAnimationFrame(frame);
 }
 try{const pref=Number(localStorage.getItem('truck-turns-07'));if([4,5,6].includes(pref)){turns=pref;$('steerRatio').value=String(pref);}}catch(e){}
-DriveConsole.init();reset();requestAnimationFrame(frame);
+DriveConsole.init();Review.init();reset();requestAnimationFrame(frame);

@@ -151,3 +151,37 @@
  #rigOptions section{padding:10px 15px}
  #rigOptions button{padding:6px 10px}
 }
+
+/* Visibility settings, reverse coach and event review */
+#conditions{position:fixed;inset:0;z-index:24;display:grid;align-items:end;justify-items:center;background:#07131bb0;padding:8px}
+#conditions section{width:min(438px,96vw);max-height:94vh;overflow:auto;touch-action:pan-y;background:#142631;border:1px solid #4a6977;border-radius:14px;padding:12px 16px;font-size:13px;box-shadow:0 12px 40px #0005}
+.weather-head,.weather-row,.mirror-slider{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.weather-head{font-size:16px;margin-bottom:9px}
+#conditions button,#conditions select,#reviewSelect{font-size:12px;color:#ddf2ed;background:#213d48;border:1px solid #53717d;border-radius:7px;padding:7px 11px}
+#conditions #closeSky,#compareBtn.on{background:#245549;color:#b9ffdc;border-color:#6ec99e}
+#conditions select{width:42%}
+#conditions input{accent-color:#7be2ba;vertical-align:middle}
+#conditions small{color:#a8c0cc}
+.mirror-slider{margin:12px 0}
+.mirror-slider input{min-width:80px;flex:1;touch-action:none}
+.mirror-slider span{width:64px;text-align:right;color:#94e9c7}
+#reviewSelect{max-width:140px;min-width:70px;padding:6px 3px;font-size:11px}
+#skyBtn{border-color:#516c82;color:#c8e5fb}
+#workspace.replaying .dialog{overflow:auto;max-height:100%}
+@media(max-height:480px),(max-width:860px){
+ #reviewSelect{max-width:100px;padding:4px;font-size:10px}
+ .replay-bar{gap:3px}
+ #conditions section{padding:10px 13px}
+ .mirror-slider{margin:8px 0}
+ .footer .buttons{gap:4px}
+}
+@media(max-width:680px){#replayTime{display:none}.replay-bar button{padding:3px 4px}#reviewSelect{max-width:84px}}
+@media(max-width:1060px){
+ .footer>.stats{display:none}
+ .footer .buttons{width:100%}
+ .footer .buttons button{flex:1 0 auto;padding:5px 6px;font-size:11px}
+}
+@media(max-width:820px){
+ .footer .buttons button{padding:5px 4px;font-size:10px}
+ .coach-card{bottom:39px}
+}

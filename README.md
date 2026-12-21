@@ -4,13 +4,21 @@ Original offline 2D CDL learning game for a tractor and adjustable semi-trailer.
 
 ## Download Android APK / 安卓安装包
 
-- [Latest: TruckTrainer v0.7.0 APK](downloads/TruckTrainer-v0.7.0.apk) (Android 6.0+, API 23; development-signed)
+- [Latest: TruckTrainer v0.8.0 APK](downloads/TruckTrainer-v0.8.0.apk) (Android 6.0+, API 23; development-signed)
+- [Previous: TruckTrainer v0.7.0 APK](downloads/TruckTrainer-v0.7.0.apk)
 - [Previous: TruckTrainer v0.6.0 APK](downloads/TruckTrainer-v0.6.0.apk)
 - [Previous: TruckTrainer v0.5.0 APK](downloads/TruckTrainer-v0.5.0.apk)
 - [Previous: TruckTrainer v0.4.0 APK](downloads/TruckTrainer-v0.4.0.apk)
 - [Previous: TruckTrainer v0.3.0 APK](downloads/TruckTrainer-v0.3.0.apk)
 
 The physics model and browser interactions were tested; physical Android-device testing is still pending. No network permission is required. 下载后可在安卓手机上安装，游戏为离线 2D 学习模拟，不是官方 CDL 考试软件或真实车辆操作指南。
+
+## v0.8.0
+
+- Reverse coach (倒车陪练) compares trailer tail center displacement in the initial trailer frame for two paths over up to 3 m of tractor travel. One keeps current steering and the other assumes instantly centered front wheels. Both stop predicting at the first simulated obstacle or articulation limit. The actual wheel takes time to unwind. Exam mode suppresses these comparisons.
+- Replay menu (分段复盘) groups nearby clearance warnings, contacts, articulation and gear changes. Selecting an event plays from up to 3 seconds before it to 1.5 seconds afterwards. Samples and events are session-only.
+- Independent left and right mirror adjustment up to 10 degrees inward or outward. Mirror wheel positions now match the configured sliding tandem. Added reflective stripes, rear lamp details and dock stripe.
+- Clear, night, rain and rainy night modes with windshield wipers and linked headlights. These are visual effects only. Tire grip and stopping distance are unchanged. All feedback uses the game's simplified geometry and should not be used to judge real clearance.
 
 ## v0.7.0
 
@@ -86,6 +94,7 @@ Optional query parameter ?screen=lab, inspection, air, couple, quiz, or guide op
     node tests/walkaround.test.js
     node tests/lab.test.js
     node tests/rig.test.js
+    node tests/backing.test.js
 
 The tests cover rotation conversion and travel limits, turning geometry, proportional pedals, straight parking, all eleven goal-based demonstration routes, all simulated air-brake and functional-brake fault cases, coupling sequences and question banks. tests/ui-smoke-inject.js can be appended to a temporary copy of index.html after the application scripts to test navigation and interaction with an isolated headless browser.
 

@@ -69,6 +69,17 @@
   click('#dashBtn');click('.tab[data-id="plaza"]');assert(lesson&&sc.obstacles.length===4,'parking bay');
   click('#rigBtn');document.querySelector('#rigLength').value='53';document.querySelector('#rigAxle').value='0';click('#applyRig');
   click('.tab[data-id="straight"]');
+  click('#compareBtn');setSteer(.4);update();
+  assert(!document.querySelector('#coachCard').hidden&&document.querySelector('#coachDetail').textContent.includes('横移'),'reverse coach');
+  click('#skyBtn');const sky=document.querySelector('#skyMode');sky.value='storm';sky.onchange();
+  const yaw=document.querySelector('#leftYaw');yaw.value='7';yaw.oninput();click('#closeSky');
+  assert(Review.settings().sky==='storm'&&Review.settings().left===7,'weather and yaw');
+  click('#viewBtn');draw();click('#driveExam');assert(document.querySelector('#compareBtn').disabled&&document.querySelector('#coachCard').hidden,'no exam assist');
+  click('#driveExam');click('#viewBtn');
+  recording=[{...s,v:-1,elapsed:0},{...s,v:-1,elapsed:4,contacts:1},{...s,elapsed:7,contacts:1}];
+  update();click('#replayBtn');const marks=document.querySelector('#reviewSelect');assert(marks.options.length>=2,'review entries');
+  marks.value='0';marks.onchange();assert(playback.time===1&&playback.until===5.5,'clip bounds');
+  click('#replayExit');click('#skyBtn');sky.value='day';sky.onchange();click('#normalMirrors');click('#closeSky');
   document.body.dataset.uiResult='UI_TEST_PASS';
  }catch(e){document.body.dataset.uiResult='UI_TEST_FAIL: '+e.message;console.error(e);}
 })();

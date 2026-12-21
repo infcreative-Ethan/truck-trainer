@@ -6,10 +6,10 @@ const NEAR=.65, FAR=75, EYE=2.65;
 const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
 const dot=(a,b)=>a.x*b.x+a.y*b.y;
 const add=(p,a,u,b,v)=>({x:p.x+a.x*u+b.x*v,y:p.y+a.y*u+b.y*v});
-function camera(s,side,wide=false){
+function camera(s,side,wide=false,adjust=0){
  const forward=T.vec(s.theta),right=T.vec(s.theta+Math.PI/2),sign=side==='left'?-1:side==='right'?1:0;
  if(!sign)return {origin:add(s,forward,T.D.tractorFront+.10,right,0),dir:forward,horizontal:right,half:T.rad(43),eye:2.35,kind:side};
- const yaw=T.rad(wide?20:11),dir={x:-forward.x*Math.cos(yaw)+sign*right.x*Math.sin(yaw),y:-forward.y*Math.cos(yaw)+sign*right.y*Math.sin(yaw)};
+ const yaw=T.rad((wide?20:11)+T.clamp(adjust,-10,10)),dir={x:-forward.x*Math.cos(yaw)+sign*right.x*Math.sin(yaw),y:-forward.y*Math.cos(yaw)+sign*right.y*Math.sin(yaw)};
  return {origin:add(s,forward,3.9,right,sign*1.78),dir,horizontal:{x:dir.y,y:-dir.x},half:T.rad(wide?47:31),eye:EYE,kind:side};
 }
 function local(c,p){const a={x:p.x-c.origin.x,y:p.y-c.origin.y};return {depth:dot(a,c.dir),lateral:dot(a,c.horizontal)};}
@@ -37,8 +37,8 @@ function panels(w,h,focus=null,replay=false){
 }
 function hitPanel(layout,x,y){return layout.find(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h)?.id||null;}
 function polygon(ctx,pts,fill,stroke,width=1){if(pts.length<2)return;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();}}
-function renderView(ctx,r,s,sc,wide,focused){
- const c=camera(s,r.id,wide),header=Math.min(18,r.h*.2),x=r.x+2,y=r.y+header,w=r.w-4,h=Math.max(8,r.h-header-2),horizon=y+h*.31,f=w/(2*Math.tan(c.half));
+function renderView(ctx,r,s,sc,wide,focused,yaw){
+ const c=camera(s,r.id,wide,yaw),header=Math.min(18,r.h*.2),x=r.x+2,y=r.y+header,w=r.w-4,h=Math.max(8,r.h-header-2),horizon=y+h*.31,f=w/(2*Math.tan(c.half));
  const pos=(p,z=0)=>{const q=project(c,p,z);return q&&{x:x+w*q.x,y:horizon+f*q.height,depth:q.depth};};
  const line=(a,b,color,width=1,z=0)=>{const seg=segment(c,a,b);if(!seg)return;const p=pos(seg[0],z),q=pos(seg[1],z);if(!p||!q)return;ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();};
  const loop=(pts,color,width,z=0)=>{for(let i=0;i<pts.length;i++)line(pts[i],pts[(i+1)%pts.length],color,width,z);};
@@ -51,6 +51,7 @@ function renderView(ctx,r,s,sc,wide,focused){
  // Perspective grid and physical painted markings; no hidden target arrows/trajectory.
  const world=sc.world||T.WORLD;for(let gx=0;gx<=world.w;gx+=5)line({x:gx,y:0},{x:gx,y:world.h},'#84918d50',.6);for(let gy=0;gy<=world.h;gy+=5)line({x:0,y:gy},{x:world.w,y:gy},'#84918d50',.6);
  loop([{x:.3,y:.3},{x:world.w-.3,y:.3},{x:world.w-.3,y:world.h-.3},{x:.3,y:world.h-.3}],'#e2c887',1.2);
+ if(sc.goal?.dock)line({x:4.1,y:sc.goal.y},{x:4.1,y:sc.goal.y+sc.goal.h},'#ffcd6e',3);
  const gc=goalCorners(sc.goal);if(gc.length){loop(gc,'#90f2b6',1.8);const mid1=mix(gc[0],gc[3],.5),mid2=mix(gc[1],gc[2],.5);ctx.setLineDash([4,4]);line(mid1,mid2,'#a9e9bcaa',1);ctx.setLineDash([]);}
  for(const o of sc.obstacles||[]){const pts=[{x:o.x,y:o.y},{x:o.x+o.w,y:o.y},{x:o.x+o.w,y:o.y+o.h},{x:o.x,y:o.y+o.h}];loop(pts,'#d5dfc7',1.5);for(let i=0;i<4;i++)face(pts[i],pts[(i+1)%4],o.kind?4:.35,0,o.kind?'#718796':'#314f40',o.kind?'#dce1db':'#688674');}
  // Far objects first. Cones whose sight line is covered by a trailer or tractor are omitted.
@@ -60,14 +61,16 @@ function renderView(ctx,r,s,sc,wide,focused){
  if(r.id!=='front'){
   const b=T.bodies(s)[1],pts=T.corners(b),e=T.vec(b.a),n=T.vec(b.a+Math.PI/2),faces=pts.map((a,i)=>({i,a,b:pts[(i+1)%4],d:local(c,mix(a,pts[(i+1)%4],.5)).depth})).sort((a,b)=>b.d-a.d);
   // Trailer tires and long rigid side, drawn from the same articulated physics state.
-  for(const side of [-1,1])for(const ax of [-11.1,-12.6]){const p=add(b,e,ax,n,side*1.3),q=pos(p,.48);if(!q)continue;const rr=Math.max(1,f*.45/q.depth);ctx.fillStyle='#17272c';ctx.beginPath();ctx.ellipse(q.x,q.y,rr*.7,rr,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#748990';ctx.lineWidth=.7;ctx.stroke();}
-  for(const a of faces){const end=a.i===1||a.i===3;face(a.a,a.b,3.9,.8,end?'#7e969d':'#b4c9cd','#40595f');if(!end)for(let t=.12;t<.95;t+=.13){const p=mix(a.a,a.b,t),q=pos(p,3.85),z=pos(p,.82);if(q&&z){ctx.strokeStyle='#839ba0';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(z.x,z.y);ctx.stroke();}}line(a.a,a.b,'#dbe9e7',1.2,.9);}
+  for(const side of [-1,1])for(const ax of [-T.D.axle+.65,-T.D.axle-.65]){const p=add(b,e,ax,n,side*1.3),q=pos(p,.48);if(!q)continue;const rr=Math.max(1,f*.45/q.depth);ctx.fillStyle='#17272c';ctx.beginPath();ctx.ellipse(q.x,q.y,rr*.7,rr,0,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#748990';ctx.lineWidth=.7;ctx.stroke();ctx.beginPath();ctx.ellipse(q.x,q.y,rr*.35,rr*.54,0,0,Math.PI*2);ctx.fillStyle='#93b2bc';ctx.fill();}
+  for(const a of faces){const end=a.i===1||a.i===3;face(a.a,a.b,3.9,.8,end?'#7e969d':'#b4c9cd','#40595f');if(!end)for(let t=.12;t<.95;t+=.13){const p=mix(a.a,a.b,t),q=pos(p,3.85),z=pos(p,.82);if(q&&z){ctx.strokeStyle='#839ba0';ctx.lineWidth=.7;ctx.beginPath();ctx.moveTo(q.x,q.y);ctx.lineTo(z.x,z.y);ctx.stroke();}}line(a.a,a.b,'#dbe9e7',1.2,.9);
+   if(!end)for(let i=0;i<20;i++)line(mix(a.a,a.b,i/20),mix(a.a,a.b,(i+.85)/20),i%2?'#ff7669':'#faf3cc',1.8,1);
+   if(a.i===3)for(const t of [.1,.9])line(mix(a.a,a.b,t-.045),mix(a.a,a.b,t+.045),s.brakeLight?'#ff3425':'#c04c42',3,1.18);}
  }else{
   // Stylized hood edge: not a view of the vehicle/world from above.
   polygon(ctx,[{x:x+w*.14,y:y+h},{x:x+w*.31,y:y+h*.86},{x:x+w*.69,y:y+h*.86},{x:x+w*.86,y:y+h}],'#408a7e','#9cc5b5',1);
  }
  ctx.restore();ctx.strokeStyle='#8ba6af';ctx.lineWidth=.7;ctx.strokeRect(x+.2,y+.2,w-.4,h-.4);
 }
-function render(ctx,w,h,s,sc,opts={}){const layout=panels(w,h,opts.focus,opts.replay);ctx.fillStyle='#13232c';ctx.fillRect(0,0,w,h);for(const r of layout)renderView(ctx,r,s,sc,opts.wide,opts.focus===r.id);return layout;}
+function render(ctx,w,h,s,sc,opts={}){const layout=panels(w,h,opts.focus,opts.replay);ctx.fillStyle='#13232c';ctx.fillRect(0,0,w,h);for(const r of layout)renderView(ctx,r,s,sc,opts.wide,opts.focus===r.id,opts.yaw?.[r.id]||0);return layout;}
 return {camera,local,project,segment,blockedBy,visible,goalCorners,panels,hitPanel,render};
 });
