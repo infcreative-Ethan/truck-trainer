@@ -185,3 +185,37 @@
  .footer .buttons button{padding:5px 4px;font-size:10px}
  .coach-card{bottom:39px}
 }
+
+/* Guided practice plan and in-yard pressure warning */
+#navCourse.ready{color:#072a22;background:#85edc1;border-color:#b1ffe0}
+#course .plan-grid{display:grid;grid-template-columns:1fr 1.22fr;gap:10px;align-items:start}
+#course .plan-lead{background:linear-gradient(130deg,#1d453e,#152c35);border-color:#407663}
+#course .plan-lead h3{font-size:19px;color:#bbf8de}
+#course .progress div{background:#88eec2}
+#course .plan-row{display:flex;align-items:center;justify-content:space-between;gap:7px;border-bottom:1px solid #2e4450;padding:8px 7px;font-size:13px;color:#d7e6ed}
+#course .plan-row strong,#course .plan-row span{white-space:nowrap;font-size:11px}
+#course .plan-row small,#course .levels small{display:block;font-size:11px;margin-top:2px;color:#a3bdc9}
+#course .plan-row.now{background:#214e45;color:#cef8e9;border-radius:7px}
+#course .levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+#course .levels button{text-align:left;background:#204a43;border-color:#4d947e;padding:14px 10px;font-size:14px}
+#course .levels button:disabled{background:#13232c;border-color:#334955;color:#8da3ad}
+#course .good{color:#99e8c5}#course .bad{color:#ffc09e}
+#course summary{font-size:12px;cursor:pointer;color:#b4dbdf;padding:10px 0}
+#course .action{min-height:32px}
+#driveInstruments.low-air .liveGauge:nth-child(n+3),#driveInstruments .warning{background:#642d29;color:#ffd3c7;border-color:#eb8776}
+#driveInstruments.low-air .liveGauge:nth-child(n+3):after{background:#f89378}
+.liveGauge:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 9%,#a6c6d325 9% 10%);height:4px}
+@media(max-width:950px){
+ #course .levels button{padding:9px}
+ #course .module-top{gap:5px}
+ #course .plan-row{font-size:12px;padding:5px}
+ #course .plan-lead h3{font-size:15px}
+ #course .action{font-size:11px}
+ #driveInstruments button{padding:5px 4px}
+ .topnav .navbutton{padding:5px 6px;font-size:11px}
+}
+@media(max-width:650px){
+ #course .plan-grid{grid-template-columns:1fr}
+ #course .levels{grid-template-columns:1fr 1fr}
+ .brand{display:none}.topnav{width:100%}
+}

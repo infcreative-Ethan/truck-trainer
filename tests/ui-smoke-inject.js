@@ -80,6 +80,39 @@
   update();click('#replayBtn');const marks=document.querySelector('#reviewSelect');assert(marks.options.length>=2,'review entries');
   marks.value='0';marks.onchange();assert(playback.time===1&&playback.until===5.5,'clip bounds');
   click('#replayExit');click('#skyBtn');sky.value='day';sky.onchange();click('#normalMirrors');click('#closeSky');
+  const plan=v=>click('[data-course="'+v+'"]');
+  const advance=()=>{click('#navCourse');plan('next');};
+  click('#navCourse');plan('begin');
+  for(let i=0;i<25;i++){click('#quiz [data-answer]');click('#qNext');}
+  advance();for(const k of WalkModel.safeguards)click('[data-secure="'+k+'"]');
+  click('#wSubmit');click('#wReport');
+  advance();click('#air [data-air="chock"]');click('#air [data-air="start"]');
+  await wait(4200);assert(!document.getElementById('airPass').disabled,'air governor ready');click('#airPass');
+  click('#air [data-air="off"]');click('#air [data-air="park"]');click('#air [data-air="trailer"]');click('#air [data-air="hold"]');
+  await wait(6500);assert(!document.getElementById('airPass').disabled,'air leakage ready');click('#airPass');
+  for(let i=0;i<40&&document.getElementById('airPass').disabled;i++)click('#air [data-air="fan"]');assert(!document.getElementById('airPass').disabled,'warning ready');click('#airPass');
+  for(let i=0;i<40&&document.getElementById('airPass').disabled;i++)click('#air [data-air="fan"]');assert(!document.getElementById('airPass').disabled,'emergency ready');click('#airPass');
+  advance();click('#air [data-brake="trailer"]');click('#bTest');click('#bPass');click('#air [data-brake="park"]');click('#bTest');click('#bPass');click('#air [data-brake="park"]');click('#air [data-brake="trailer"]');click('#bTest');click('#bPass');
+
+  advance();for(const step of TrainingData.coupling)click('#couple [data-operation="'+step.state+'"]');
+  for(const id of Course.stages.slice(5)){
+   advance();assert(current===id&&examDrive&&lesson,'drive launch '+id);
+   const pose=lesson.samples[lesson.samples.length-1];
+   Object.assign(s,{x:pose.x,y:pose.y,theta:pose.theta,phi:pose.phi,gear:'N',v:0,park:true});
+   click('#signal');assert(s.signaled,'drive submit '+id);
+   for(let j=0;j<45;j++)T.step(s,1/60,{},sc);update();assert(s.complete,'drive completion '+id);
+  }
+  click('#navCourse');assert(document.querySelector('#course .plan-lead').textContent.includes('本轮均分'),'exam report');
+  plan('past');assert(document.querySelector('#course details'),'saved report');
+  plan('levels');plan('level-straight');const end=lesson.samples[lesson.samples.length-1];
+  Object.assign(s,{x:end.x,y:end.y,theta:end.theta,phi:end.phi,gear:'N',v:0,park:true});
+  click('#signal');for(let j=0;j<45;j++)T.step(s,1/60,{},sc);update();click('#navCourse');
+  assert(document.querySelector('[data-course="level-offset"]'),'next level unlocked');
+  plan('weak');assert(document.querySelector('[data-course="weak-walk"]'),'weak area');
+  click('#navDrive');click('#driveExam');click('#dashBtn');click('#leakDemo');
+  assert(s.leakDrill,'drill started');for(let i=0;i<750;i++)DriveConsole.tick(1/60);
+  assert(s.airLock&&s.park,'pressure interlock');click('#park');assert(s.park,'cannot release at low pressure');
+  click('#leakDemo');assert(!s.airLock&&s.park,'reset drill');
   document.body.dataset.uiResult='UI_TEST_PASS';
  }catch(e){document.body.dataset.uiResult='UI_TEST_FAIL: '+e.message;console.error(e);}
 })();

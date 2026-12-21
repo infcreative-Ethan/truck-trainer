@@ -202,8 +202,8 @@
     dt=clamp(dt,0,.05);
     const throttle=clamp(Number(input.gas)||0,0,1),braking=clamp(Number(input.brake)||0,0,1);
     const speedScale=clamp(Number(input.limit)||1,.3,1);
-    const target=braking||s.park||s.engine===false?0:throttle*(s.gear==='D'?3.4:s.gear==='R'?-1.9:0)*speedScale;
-    const rate=braking?1.5+4.5*braking:throttle?1.45:2.3;
+    const target=braking||s.park||s.airLock||s.engine===false?0:throttle*(s.gear==='D'?3.4:s.gear==='R'?-1.9:0)*speedScale;
+    const rate=s.airLock?5:braking?1.5+4.5*braking:throttle?1.45:2.3;
     s.v+=clamp(target-s.v,-rate*dt,rate*dt);
     const old={x:s.x,y:s.y,theta:s.theta,phi:s.phi};
     integrate(s,dt);

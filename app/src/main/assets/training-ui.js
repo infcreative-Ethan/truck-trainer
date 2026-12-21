@@ -34,7 +34,7 @@ function diagramHtml(items,selected,exam=false){
  return '<div class="diagram"><canvas class="partCanvas" width="900" height="420"></canvas>'+items.map((x,i)=>'<button aria-label="'+(exam?'位置 '+(i+1):x.zh)+'" class="hotspot '+(x.id===selected?'sel':'')+'" style="left:'+x.pos[0]+'%;top:'+x.pos[1]+'%" data-part="'+x.id+'">'+(i+1)+'</button>').join('')+'</div>';
 }
 function bindInspectionTabs(){by('iLearn').onclick=()=>{iMode='learn';renderInspection();};by('iPractice').onclick=()=>inspectionStart('practice');by('iExam').onclick=()=>inspectionStart('exam');by('iRetry').disabled=!(progress.inspection?.missed||[]).length;by('iRetry').onclick=()=>inspectionStart('retry');by('iTerms').onclick=newTerms;by('iWalk').onclick=()=>{iMode='walk';renderInspection();};}
-function saveWalk(entry){progress.walk=entry;progress.walkHistory=[...(progress.walkHistory||[]),entry].slice(-30);save();}
+function saveWalk(entry){CourseHub.finish('walk',entry,entry.seed);progress.walk=entry;progress.walkHistory=[...(progress.walkHistory||[]),entry].slice(-30);save();}
 function renderInspection(){
  const root=by('inspection');
  let top=header('行前车辆检查','Pre-trip inspection · Class A 牵引车半挂组合',action('iLearn','学习',iMode==='learn'?'primary':'')+action('iPractice','随机练习',iMode==='practice'?'primary':'')+action('iExam','全项模拟考试',iMode==='exam'?'primary':''));
@@ -76,7 +76,7 @@ function renderAir(){
  const functional=action('airFunctional','驻车 / 行车制动');
  if(air.done){
   const n=air.verdicts.filter(x=>x.correct).length;
-  if(!airWasSaved){progress.air={points:n,total:4,errors:air.wrongActions,mode:airExam?'exam':'practice',time:Date.now()};save();airWasSaved=true;}
+  if(!airWasSaved){progress.air={points:n,total:4,errors:air.wrongActions,mode:airExam?'exam':'practice',time:Date.now()};save();airWasSaved=true;CourseHub.finish('air',progress.air,air);}
   root.innerHTML=top+'<div class="result-card"><h3>'+n+' / 4 项判断正确</h3><p>模拟操作错误 '+air.wrongActions+' 次 · '+(air.verdicts.every(x=>x.normal)?'模拟系统正常':'模拟系统存在故障，应停止并报告')+'</p></div><div class="panel-card" style="margin-top:10px">'+air.verdicts.map((x,i)=>'<div class="rowline"><div><b>'+D.air[i].title+'</b><br><small>'+x.observed+' · 实际 '+(x.normal?'正常':'异常')+'</small></div><span class="'+(x.correct?'good':'bad')+'">'+(x.correct?'判断正确':'判断错误')+'</span></div>').join('')+'</div>'+source;
  }else{
   const phase=D.air[air.phase];
@@ -95,7 +95,7 @@ function newBrake(exam){airMode='functional';const types=['normal','tractor','tr
 function renderBrake(){
  const root=by('air'),b=brake;
  const top=header('制动功能检查','Parking & service brake · 模拟观察及故障判断',action('airBack','气压系统')+action('bLearn','功能练习',b.exam?'':'primary')+action('bExam','随机故障',b.exam?'primary':''));
- if(b.done){const n=b.rows.filter(x=>x.correct).length;if(!brakeSaved){progress.brake={points:n,total:b.rows.length,errors:b.errors,time:Date.now()};save();brakeSaved=true;}root.innerHTML=top+'<div class="result-card"><h3>'+n+' / 3 判断正确</h3><p>阀门配置错误 '+b.errors+' 次 · '+(b.rows.every(x=>x.normal)?'模拟功能正常':'发现模拟制动故障，不应继续驾驶')+'</p></div><div class="panel-card">'+b.rows.map(x=>'<div class="rowline"><div><b>'+x.stage.title+'</b><br><small>'+x.observed+'</small></div><span class="'+(x.correct?'good':'bad')+'">'+(x.correct?'判断正确':'判断错误')+'</span></div>').join('')+'</div>'+source;}
+ if(b.done){const n=b.rows.filter(x=>x.correct).length;if(!brakeSaved){progress.brake={points:n,total:b.rows.length,errors:b.errors,time:Date.now(),mode:b.exam?'exam':'practice'};save();brakeSaved=true;CourseHub.finish('brake',progress.brake,b);}root.innerHTML=top+'<div class="result-card"><h3>'+n+' / 3 判断正确</h3><p>阀门配置错误 '+b.errors+' 次 · '+(b.rows.every(x=>x.normal)?'模拟功能正常':'发现模拟制动故障，不应继续驾驶')+'</p></div><div class="panel-card">'+b.rows.map(x=>'<div class="rowline"><div><b>'+x.stage.title+'</b><br><small>'+x.observed+'</small></div><span class="'+(x.correct?'good':'bad')+'">'+(x.correct?'判断正确':'判断错误')+'</span></div>').join('')+'</div>'+source;}
  else{const st=M.brakeStages[b.phase];root.innerHTML=top+'<div class="step-strip">'+M.brakeStages.map((x,i)=>'<div class="'+(i===b.phase?'current':i<b.phase?'done':'')+'">'+x.title+'<br><small>'+x.en+'</small></div>').join('')+'</div><div class="two-grid"><div class="panel-card"><h3>模拟制动阀</h3><div class="control-grid"><button class="valve-yellow" data-brake="park" '+(b.observed?'disabled':'')+'>黄 · 牵引车<br>'+(b.park?'拉出 · 制动':'推入 · 释放')+'</button><button class="valve-red" data-brake="trailer" '+(b.observed?'disabled':'')+'>红 · 挂车<br>'+(b.trailer?'拉出 · 制动':'推入 · 释放')+'</button></div><div class="brake-visual"><div class="brake-trailer">挂车 '+(b.trailer?'锁止':'释放')+'</div><div class="brake-cab">车头 '+(b.park?'锁止':'释放')+'</div></div><div class="actions">'+action('bTest',st.id==='service'?'模拟行车制动':'模拟轻拉测试','primary')+'</div><div class="tstatus">'+(b.msg||'车辆位于封闭练习场。')+'</div></div><div class="panel-card"><div class="part-en">'+st.en+'</div><div class="part-cn">'+st.title+'</div><p>'+(b.exam?'设置合适的制动阀状态，进行模拟测试。':'本阶段参考状态：牵引车 '+(st.park?'驻车':'释放')+'、挂车 '+(st.trailer?'驻车':'释放')+'。')+'</p><div class="phrase">'+(b.observed||'等待测试结果')+'</div><div class="choice-list"><button class="choice" id="bPass" '+(!b.observed?'disabled':'')+'>正常 / PASS</button><button class="choice" id="bFail" '+(!b.observed?'disabled':'')+'>故障 / DEFECT</button></div><p class="tiny">仅模拟检测与判断；真实试车须由教练指导并遵守场地安全程序。</p></div></div>'+source;by('bTest').disabled=!!b.observed;by('bTest').onclick=()=>{M.brakeAction(b,'test');renderBrake();};bind(root,'[data-brake]',el=>{M.brakeAction(b,el.dataset.brake);renderBrake();});by('bPass').onclick=()=>{M.brakeJudge(b,true);renderBrake();};by('bFail').onclick=()=>{M.brakeJudge(b,false);renderBrake();};}
  by('airBack').onclick=()=>newAir(false);by('bLearn').onclick=()=>newBrake(false);by('bExam').onclick=()=>newBrake(true);
 }
@@ -116,7 +116,7 @@ function renderCouple(){
  const r=by('couple'),c=cSession,kind=c.mode==='couple'?'挂接':'分离';
  const top=header('挂车挂接与分离','Coupling & uncoupling · 顺序及检查训练',action('cAttach','挂接学习',c.mode==='couple'&&!c.exam?'primary':'')+action('cDetach','分离学习',c.mode==='uncouple'&&!c.exam?'primary':'')+action('cTest','挂接考试',c.mode==='couple'&&c.exam?'primary':'')+action('cTestDetach','分离考试',c.mode==='uncouple'&&c.exam?'primary':''));
  if(c.done){
-  if(!cSaved){progress[c.mode]={steps:c.list.length,errors:c.errors,mode:c.exam?'exam':'practice',time:Date.now()};save();cSaved=true;}
+  if(!cSaved){progress[c.mode]={steps:c.list.length,errors:c.errors,mode:c.exam?'exam':'practice',time:Date.now()};save();cSaved=true;CourseHub.finish(c.mode,progress[c.mode],c);}
   r.innerHTML=top+'<div class="result-card"><h3>'+kind+'流程完成</h3><p>完成 '+c.list.length+' 项 · 顺序错误 '+c.errors+' 次。请以实车培训、设备操作要求为准。</p></div><div class="panel-card" style="margin-top:10px"><h3>顺序回顾</h3>'+c.list.map((x,i)=>'<div class="rowline"><div>'+ (i+1)+'. '+x.cn+'<br><small>'+x.en+' · '+x.desc+'</small></div><span class="good">✓</span></div>').join('')+'</div>'+source;
  }else{
   const next=c.list[c.index],options=M.coupleOptions(c);
@@ -138,6 +138,8 @@ function renderQuiz(){
  if(!qSession){
   const driven=Object.values(progress.drive),doneExam=driven.filter(x=>x.exam).length;
   r.innerHTML=top+'<div class="two-grid"><div class="panel-card"><h3>CDL 知识题练习</h3><p>原创题库 '+D.quiz.length+' 题 · 中英文、随机顺序与错题解析。</p><div class="category-grid"><button data-quiz="mixed" data-exam="1">综合模拟<small>随机 25 题</small></button><button data-quiz="mixed" data-exam="0">快速练习<small>随机 12 题</small></button>'+['车辆检查','挂接','气刹','驾驶'].map(x=>'<button data-quiz="'+x+'" data-exam="0">'+x+'专项<small>题库内随机练习</small></button>').join('')+'</div><p class="tiny">结果仅供个人复习，题库与正式 CDL 题库不同。</p></div><div class="panel-card"><h3>实操模拟入口</h3><div class="category-grid">'+examLink('车辆检查','全项定位与检查判断','inspection')+examLink('绕车检查','49 个检查点与随机故障','walk')+examLink('四段气刹','随机故障判断','air')+examLink('挂接顺序','挂接与分离','couple')+examLink('车辆控制','十个训练场、无轨迹提示','drive')+'</div><p class="tiny">真实道路考试和口述由人工考官评估，游戏不能代替实车考试。</p></div></div><div class="panel-card" style="margin-top:10px"><h3>本地训练记录</h3><div class="rowline"><span>车辆检查学习</span><b>'+progress.learned.length+'/'+D.items.length+'</b></div><div class="rowline"><span>检查模拟</span><b>'+scoreText(progress.inspection)+'</b></div><div class="rowline"><span>气压制动</span><b>'+scoreText(progress.air)+'</b></div><div class="rowline"><span>挂接 / 分离</span><b>'+scoreText(progress.couple)+' / '+scoreText(progress.uncouple)+'</b></div><div class="rowline"><span>驾驶完成关卡 / 考试模式</span><b>'+driven.length+' / '+doneExam+'</b></div><div class="rowline"><span>知识题最后成绩</span><b>'+scoreText(progress.quiz)+'</b></div></div>'+source;
+  r.querySelector('.module-top .seg').insertAdjacentHTML('afterbegin',action('toPlan','全流程模拟','primary'));
+  by('toPlan').onclick=()=>{page('course');CourseHub.show('run');};
   const history=progress.driveHistory||[];
   if(progress.labHistory?.length)r.querySelector('.two-grid + .panel-card').insertAdjacentHTML('beforeend','<h3>操作台 · 最近五次</h3>'+progress.labHistory.slice(0,5).map(x=>'<div class="rowline"><span>'+x.name+' · '+new Date(x.time).toLocaleDateString()+'</span><b>'+x.points+'/'+x.total+' · 偏差 '+x.errors+' 次</b></div>').join(''));
   r.querySelector('.two-grid + .panel-card').insertAdjacentHTML('beforeend','<div class="rowline"><span>制动功能</span><b>'+scoreText(progress.brake)+'</b></div><div class="rowline"><span>英文术语</span><b>'+scoreText(progress.terms)+'</b></div><div class="rowline"><span>最近完成 · 随机场 / 双镜考试</span><b>'+history.filter(x=>x.variantSeed).length+' / '+history.filter(x=>x.mirrorExam).length+'</b></div><div class="rowline"><span>最近训练镜面时间</span><b>'+Math.round(history.reduce((sum,x)=>sum+(x.mirrorTime||0),0)/60)+' 分钟</b></div><div class="rowline"><span>绕车检查最近成绩 / 总次数</span><b>'+scoreText(progress.walk)+' / '+(progress.walkHistory||[]).length+' 次</b></div><div class="rowline"><span>最近绕车缺陷发现 / 误报</span><b>'+(progress.walk?progress.walk.found+'/'+progress.walk.defects+' / '+progress.walk.falseFlags:'—')+'</b></div>');
@@ -147,7 +149,9 @@ function renderQuiz(){
   });
  }else if(qSession.finished){
   const n=qSession.rows.filter(x=>x.correct).length,num=qSession.questions.length;
-  if(!qSession.saved){progress.quiz={points:n,total:num,time:Date.now(),mode:qSession.exam?'exam':'practice'};save();qSession.saved=true;}
+  if(!qSession.saved){progress.quiz={points:n,total:num,time:Date.now(),mode:qSession.exam?'exam':'practice'};const missed=new Set(progress.errorsBank||[]);
+   for(const row of qSession.rows){const i=D.quiz.findIndex(q=>q.en===row.q.en);if(i>=0){if(row.correct)missed.delete(i);else missed.add(i);}}
+   progress.errorsBank=[...missed];save();qSession.saved=true;CourseHub.finish('quiz',progress.quiz,qSession);}
   r.innerHTML=top+'<div class="result-card"><h3>'+n+' / '+num+' · '+percent(n,num)+'%</h3><p>'+(percent(n,num)>=80?'达到游戏练习目标。':'建议复习下面的错题。')+' 这不是官方考试成绩。</p></div><div class="panel-card" style="margin-top:10px"><h3>答题复盘</h3>'+qSession.rows.map((x,i)=>'<div class="rowline"><div><b>'+(i+1)+'. '+x.q.zh+'</b><br><small>正确答案：'+x.q.answer+' · '+x.q.why+'</small>'+(x.correct?'':'<br><small>你的答案：'+x.chosen+'</small>')+'</div><span class="'+(x.correct?'good':'bad')+'">'+(x.correct?'✓':'✗')+'</span></div>').join('')+'</div>'+source;
  }else{
   const q=qSession.questions[qSession.index],answer=qSession.answer;
@@ -161,9 +165,36 @@ function lab(tab){
  page('lab');
  LabUI.open({speak,record(entry){progress.labHistory=[entry,...(progress.labHistory||[])].slice(0,30);save();}},tab);
 }
-function open(name){if(name==='lab')lab();else if(name==='inspection')renderInspection();else if(name==='air')renderAir();else if(name==='couple')renderCouple();else if(name==='quiz')renderQuiz();}
+function open(name){if(name==='course')CourseHub.show();else if(name==='lab')lab();else if(name==='inspection')renderInspection();else if(name==='air')renderAir();else if(name==='couple')renderCouple();else if(name==='quiz')renderQuiz();}
 function go(name){page(name);open(name);}
-function recordDrive(id,exam,state){const entry={id,exam,feet:Truck.D.feet,slider:Truck.D.slider,contacts:state.contacts,adjustments:state.adjustments,looks:state.looks,duration:state.elapsed,maxArt:state.maxArt,maxSpeed:state.maxSpeed,variantSeed:state.variantSeed||0,mirrorTime:state.mirrorTime||0,mirrorExam:!!state.mirrorExam,time:Date.now()};progress.drive[id]=entry;progress.driveHistory=[...(progress.driveHistory||[]),entry].slice(-100);save();}
+function recordDrive(id,exam,state){const entry={id,exam,feet:Truck.D.feet,slider:Truck.D.slider,contacts:state.contacts,adjustments:state.adjustments,looks:state.looks,duration:state.elapsed,maxArt:state.maxArt,maxSpeed:state.maxSpeed,mode:exam?'exam':'practice',variantSeed:state.variantSeed||0,mirrorTime:state.mirrorTime||0,mirrorExam:!!state.mirrorExam,time:Date.now()};progress.drive[id]=entry;progress.driveHistory=[...(progress.driveHistory||[]),entry].slice(-100);save();CourseHub.finish(id,entry,state);}
+function launchCourse(k,kind){
+ const exam=kind==='exam'||kind==='level';
+ if(kind==='learn'){
+  const item=D.items.find(x=>x.id===k);if(!item)return;
+  iPart=item.id;iGroup=item.group;iMode='learn';go('inspection');return;
+ }
+ if(k==='quiz'){
+  page('quiz');
+  if(exam)newQuiz('mixed',true);
+  else{
+   const questions=M.makeQuiz('mixed',D.quiz.length).filter(q=>progress.errorsBank.some(i=>D.quiz[i]?.en===q.en));
+   if(!questions.length)newQuiz('mixed',false);
+   else {qSession={category:'mixed',exam:false,questions,index:0,rows:[],answer:null,finished:false,saved:false};renderQuiz();}
+  }
+  by('quiz').scrollTop=0;return qSession;
+ }
+ if(k==='walk'){iMode='walk';const seed=WalkUI.openExam();go('inspection');by('inspection').scrollTop=0;return seed;}
+ if(k==='air'||k==='brake'){
+  page('air');if(k==='air')newAir(true);else newBrake(true);by('air').scrollTop=0;return k==='air'?air:brake;
+ }
+ if(k==='couple'){page('couple');newCouple('couple',exam);by('couple').scrollTop=0;return cSession;}
+ if(Truck.settings[k]){
+  page('drive');if(examDrive!==exam)by('driveExam').click();
+  reset(k,0);return s;
+ }
+}
+CourseHub.init(progress,save,launchCourse);
 window.TrainingUI={open,recordDrive};
-const requested=new URLSearchParams(location.search).get('screen');if(['lab','inspection','air','couple','quiz','guide'].includes(requested))go(requested);
+const requested=new URLSearchParams(location.search).get('screen');if(['course','lab','inspection','air','couple','quiz','guide'].includes(requested))go(requested);
 })();

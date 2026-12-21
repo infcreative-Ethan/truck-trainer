@@ -4,7 +4,8 @@ Original offline 2D CDL learning game for a tractor and adjustable semi-trailer.
 
 ## Download Android APK / 安卓安装包
 
-- [Latest: TruckTrainer v0.8.0 APK](downloads/TruckTrainer-v0.8.0.apk) (Android 6.0+, API 23; development-signed)
+- [Latest: TruckTrainer v0.9.0 APK](downloads/TruckTrainer-v0.9.0.apk) (Android 6.0+, API 23; development-signed)
+- [Previous: TruckTrainer v0.8.0 APK](downloads/TruckTrainer-v0.8.0.apk)
 - [Previous: TruckTrainer v0.7.0 APK](downloads/TruckTrainer-v0.7.0.apk)
 - [Previous: TruckTrainer v0.6.0 APK](downloads/TruckTrainer-v0.6.0.apk)
 - [Previous: TruckTrainer v0.5.0 APK](downloads/TruckTrainer-v0.5.0.apk)
@@ -12,6 +13,15 @@ Original offline 2D CDL learning game for a tractor and adjustable semi-trailer.
 - [Previous: TruckTrainer v0.3.0 APK](downloads/TruckTrainer-v0.3.0.apk)
 
 The physics model and browser interactions were tested; physical Android-device testing is still pending. No network permission is required. 下载后可在安卓手机上安装，游戏为离线 2D 学习模拟，不是官方 CDL 考试软件或真实车辆操作指南。
+
+## v0.9.0
+
+- 训练计划 groups a 25-question quiz, 49-point inspection, pressure and functional brake checks, coupling, four maneuver courses and two simulated intersection turns into an 11-stage game. Tap 下一项 between stages. Completed stages persist, unfinished stages restart after relaunch. View the last ten reports on the device.
+- The game uses per-stage goals with additional inspection and brake checks. It does not reproduce official scoring, an entire on-road exam or an actual CDL qualification.
+- Seven optional backing challenges unlock in order when completed in exam mode with no contacts and at most three pull-ups. All standard practice courses remain open.
+- Weak-area practice uses the last 30 completed driving sessions, recent module results, and knowledge questions that still need correction. Review missed walkaround components directly.
+- In normal driving practice, open 仪表 while stopped and tap 漏气演练 to simulate falling pressure, dashboard warnings and automatic braking. Stop and end the drill to reset the simulated pressure. The pressure model, interlock, recovery and scoring are game rules. Never use the drill as a real vehicle operating procedure.
+- Updated tractor body, trailer details, loading dock markings and gauges. Model and browser integration tests include progress, stage submission, level gates, and simulated pressure loss.
 
 ## v0.8.0
 
@@ -83,7 +93,7 @@ The bilingual phrases, diagrams and quizzes are original educational summaries. 
 ## Try in browser
 
 Open app/src/main/assets/index.html in a modern browser. Keyboard: arrows left/right steering; Space throttle; Down brake; C center; 1/2/3 D/N/R; P restart.
-Optional query parameter ?screen=lab, inspection, air, couple, quiz, or guide opens that module.
+Optional query parameter ?screen=course, lab, inspection, air, couple, quiz, or guide opens that module.
 
 ## Tests
 
@@ -95,6 +105,7 @@ Optional query parameter ?screen=lab, inspection, air, couple, quiz, or guide op
     node tests/lab.test.js
     node tests/rig.test.js
     node tests/backing.test.js
+    node tests/course.test.js
 
 The tests cover rotation conversion and travel limits, turning geometry, proportional pedals, straight parking, all eleven goal-based demonstration routes, all simulated air-brake and functional-brake fault cases, coupling sequences and question banks. tests/ui-smoke-inject.js can be appended to a temporary copy of index.html after the application scripts to test navigation and interaction with an isolated headless browser.
 

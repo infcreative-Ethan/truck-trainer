@@ -31,7 +31,7 @@ h1{font-size:19px;line-height:1.1;margin:0}.subtitle{font-size:10px;color:var(--
 </head>
 <body>
 <main id="app">
-<header><div class="brand"><div class="logo">▰</div><div><h1>北美卡车训练场</h1><div class="subtitle">CDL CLASS A TRAINER</div></div></div><div class="topnav"><button id="navDrive" class="navbutton active">驾驶</button><button id="navLab" class="navbutton">操作台</button><button id="navInspection" class="navbutton">车辆检查</button><button id="navAir" class="navbutton">气刹</button><button id="navCouple" class="navbutton">挂接</button><button id="navQuiz" class="navbutton">模拟考试</button><button id="navGuide" class="navbutton">指南</button><span class="version">v0.8</span></div></header>
+<header><div class="brand"><div class="logo">▰</div><div><h1>北美卡车训练场</h1><div class="subtitle">CDL CLASS A TRAINER</div></div></div><div class="topnav"><button id="navDrive" class="navbutton active">驾驶</button><button id="navLab" class="navbutton">操作台</button><button id="navInspection" class="navbutton">车辆检查</button><button id="navAir" class="navbutton">气刹</button><button id="navCouple" class="navbutton">挂接</button><button class="navbutton" id="navCourse">训练计划</button><button id="navQuiz" class="navbutton">模拟考试</button><button id="navGuide" class="navbutton">指南</button><span class="version">v0.9</span></div></header>
 <div class="tabs" id="tabs"></div>
 <div id="driveInstruments" hidden>
  <span id="gearLive"></span>
@@ -39,7 +39,7 @@ h1{font-size:19px;line-height:1.1;margin:0}.subtitle{font-size:10px;color:var(--
  <div class="liveGauge"><b id="airOne">119</b> PSI 1</div>
  <div class="liveGauge"><b id="airTwo">117</b> PSI 2</div>
  <button id="runleft" aria-label="左转向灯">◀ 左</button><button id="runhazard">双闪</button><button id="runright" aria-label="右转向灯">右 ▶</button>
- <button id="runbeam">大灯</button><button id="runengine">熄火</button>
+ <button id="runbeam">大灯</button><button id="leakDemo">漏气演练</button><button id="runengine">熄火</button>
 </div>
 <div id="conditions" hidden><section role="dialog" aria-label="环境与后视镜">
 <div class="weather-head"><b>训练环境与后视镜</b><button id="closeSky">完成</button></div>
@@ -64,6 +64,8 @@ h1{font-size:19px;line-height:1.1;margin:0}.subtitle{font-size:10px;color:var(--
 <div class="side right"><label>挡位 · GEAR</label><div class="gearbox"><button class="gear" data-g="D">D</button><button class="gear" data-g="N">N</button><button class="gear active" data-g="R">R</button></div><button id="gas" class="pedal gas">油门<small id="gasValue">THROTTLE</small></button><button id="brake" class="pedal brake">刹车<small id="brakeValue">BRAKE</small></button><button id="park" class="park-btn">驻车 OFF</button><button id="look" class="look-btn">下车查看</button></div>
 </section>
 <section id="guide"><div class="guidehead"><h2>2D 训练指南</h2><span>练习工具 · 非官方考试评分</span></div><div class="guidegrid">
+<div class="card"><h3>训练计划</h3><p>全流程模拟包含 11 项，完成一项后点顶栏「下一项」。已完成的项目会保存在本机。倒车闯关需按顺序完成，普通驾驶关卡随时可选。</p></div>
+<div class="card"><h3>仪表 · 漏气演练</h3><p>仅在普通练习停车时开启。模拟双回路持续降压，较低一路达到 60 psi 时报警，40 psi 时游戏自动制动并锁车。停车后点「结束演练」恢复模拟初始气压，驻车保持拉起。阈值、自动停车和一键复位均为游戏设定，请勿用于真实车辆操作。</p></div>
 <div class="card"><h3>倒车陪练与分段复盘</h3><p>挂 R 挡，点底部「倒车陪练」。两条预测均以当前挂车朝向为基准，比较保持转角与假设前轮立即归零时，倒行最多 3 米后车尾中心的左右位移。遇障或接近折叠保护时提前截断。实际回正需要时间。回放时选择事件，会从事发前最多 3 秒播放至事后 1.5 秒。</p></div>
 <div class="card"><h3>夜间与雨天</h3><p>底部天气键可切换环境，左右后视镜各可内外调节 10°。在双镜视角点前窗可放大雨刷效果。天气仅改变画面，制动与附着力不随天气改变。示意视野不代表实车光学范围。</p></div>
 <div class="card"><h3>驾驶仪表与挂车</h3><p>底部「仪表」切换到当前车的转速、速度和气压。红色挡位栏表示踩下制动。停车、驻车并挂 N 挡可操作点火。点底部英尺数更换挂车、轴位或调整回正辅助。轴组位置影响转弯响应和车尾外摆。所有读数和尺寸为教学模型。</p></div>
@@ -80,6 +82,7 @@ h1{font-size:19px;line-height:1.1;margin:0}.subtitle{font-size:10px;color:var(--
 <div class="card"><h3>示范、慢速与回放</h3><p>路线教学显示参考轨迹和每一段的方向盘目标转角；示范会自动播放一条验证通过的路线。油门和刹车可按压不同高度控制强度，慢速模式便于细微调整。回放可拖动进度复盘最近一次练习。</p></div>
 </div></section>
 <section class="training-panel" id="inspection" hidden></section>
+<section class="training-panel" id="course" hidden></section>
 <section class="training-panel" id="lab" hidden></section>
 <section class="training-panel" id="air" hidden></section>
 <section class="training-panel" id="couple" hidden></section>
@@ -88,6 +91,7 @@ h1{font-size:19px;line-height:1.1;margin:0}.subtitle{font-size:10px;color:var(--
 </main>
 <script src="physics.js"></script>
 <script src="mirrors.js"></script>
+<script src="course.js"></script>
 <script src="drive-console.js"></script>
 <script src="backing.js"></script>
 <script src="drive-review.js"></script>
@@ -101,6 +105,7 @@ h1{font-size:19px;line-height:1.1;margin:0}.subtitle{font-size:10px;color:var(--
 <script src="lab-model.js"></script>
 <script src="lab-art.js"></script>
 <script src="lab-ui.js"></script>
+<script src="course-ui.js"></script>
 <script src="training-ui.js"></script>
 </body>
 </html>

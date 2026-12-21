@@ -23,6 +23,15 @@ const DriveConsole=(()=>{
    const saved=JSON.parse(localStorage.getItem('truck-rig-07'));
    if(saved){T.configure(saved.feet,saved.slider);assist=saved.assist===true;}
   }catch(e){}
+  by('leakDemo').onclick=()=>{
+   if(examDrive||playback||lookMode||s.complete)return;
+   if(Math.abs(s.v)>.01){info('停车后再切换演练。');return;}
+   if(s.leakDrill){
+    Object.assign(s,{leakDrill:false,air1:119,air2:117,lowAir:false,airLock:false,park:true});
+    info('演练已结束 · 游戏气压已复位，驻车制动保持拉起。');
+   }else{s.leakDrill=true;info('模拟漏气中 · 留意两路气压和低压报警。');}
+   display();
+  };
   by('dashBtn').onclick=()=>toggle(!expanded);
   by('rigBtn').onclick=()=>{
    if(playback||lookMode||Math.abs(s.v)>.01){info('请先停车并退出查看或回放。');return;}
@@ -64,15 +73,16 @@ const DriveConsole=(()=>{
   const b=Number(input.brake)||0,gas=s.engine?Number(input.gas)||0:0;
   const target=s.engine?680+gas*510+Math.abs(s.v)*125:0;
   s.rpm+=(target-s.rpm)*Math.min(1,dt*5);
-  const used=Math.max(0,b-s.heldBrake);s.heldBrake=b;s.brakeLight=b>0;
-  for(const [key,n] of [['air1',1],['air2',.93]]){
-   s[key]=T.clamp(s[key]-used*3*n+(s.engine?dt*2.1*n:0),0,130);
-  }
+  Course.airTick(s,b,dt);
  }
  function flash(dir){return (s.indicator===dir||s.indicator==='hazard')&&(performance.now()-blinkAt)%900<450;}
  function display(){
   by('rigBtn').textContent=T.D.feet+'′ · '+slot(T.D.slider);
   by('rigBtn').disabled=!!playback||lookMode;
+  by('leakDemo').disabled=examDrive||!!playback||lookMode||s.complete;
+  by('leakDemo').textContent=s.leakDrill?'结束演练':'漏气演练';
+  by('leakDemo').classList.toggle('warning',!!s.leakDrill);
+  by('driveInstruments').classList.toggle('low-air',!!s.lowAir);
   if(!expanded)return;
   const rpm=Math.round(s.rpm??(680+Math.abs(s.v)*125));
   for(const [id,value,max] of [['rpmLive',rpm,2400],['airOne',Math.round(s.air1??119),160],['airTwo',Math.round(s.air2??117),160]]){

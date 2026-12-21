@@ -13,7 +13,8 @@ for(const key of ['straight','depot','plaza',...Object.keys(T.settings).filter(k
 function reset(id=current,seed=id===current?variantSeed:0){
  exitPlayback(false);lookMode=false;$('workspace').classList.remove('look-mode');
  mirrorLock=examDrive&&viewMode==='mirrors';
- current=id;sc=seed?T.variantScenario(id,seed):T.scenario(id);variantSeed=sc.seed||0;s=T.initial(id,sc);s.requireSecure=examDrive;s.signaled=false;s.variantSeed=variantSeed;s.mirrorTime=0;s.mirrorExam=mirrorLock;trace=[];lastTrace=null;noticeOverride='';noticeUntil=0;input={gas:false,brake:false};left=right=false;wheelPointer=null;
+ const oldState=s;current=id;sc=seed?T.variantScenario(id,seed):T.scenario(id);variantSeed=sc.seed||0;s=T.initial(id,sc);s.requireSecure=examDrive;s.signaled=false;s.variantSeed=variantSeed;s.mirrorTime=0;s.mirrorExam=mirrorLock;trace=[];lastTrace=null;noticeOverride='';noticeUntil=0;input={gas:false,brake:false};left=right=false;wheelPointer=null;
+ if(window.CourseHub)CourseHub.resetDrive(oldState,s,id,examDrive);
  DriveConsole.prepare();lesson=T.demo(id,sc);recording=[Review.record()];recordAt=0;completionRecorded=false;zoom=1;mirrorFocus=null;
  document.querySelectorAll('.pressed').forEach(b=>b.classList.remove('pressed'));
  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.id===id));
@@ -75,7 +76,7 @@ $('standardBtn').onclick=()=>{if(!lookMode&&!playback)reset(current,0);};
 canvas.addEventListener('pointerup',e=>{if(viewMode!=='mirrors'||lookMode)return;const r=canvas.getBoundingClientRect(),id=TruckMirrors.hitPanel(mirrorPanels,e.clientX-r.left,e.clientY-r.top);if(id){mirrorFocus=mirrorFocus===id?null:id;draw();update();}});
 $('path').onclick=()=>{pathOn=!pathOn;$('path').classList.toggle('on',pathOn);$('path').textContent=(pathOn?'✓ ':'')+'预测轨迹';};
 $('trail').onclick=()=>{trailOn=!trailOn;$('trail').classList.toggle('on',trailOn);$('trail').textContent=(trailOn?'✓ ':'')+'行驶轨迹';};
-$('park').onclick=()=>{if(Math.abs(s.v)>.15){noticeOverride='请先停车。';noticeUntil=performance.now()+1600;return;}s.park=!s.park;if(!s.park)s.signaled=false;};
+$('park').onclick=()=>{if(s.airLock||playback||lookMode)return;if(Math.abs(s.v)>.15){noticeOverride='请先停车。';noticeUntil=performance.now()+1600;return;}s.park=!s.park;if(!s.park)s.signaled=false;};
 $('look').onclick=()=>{if(playback)return;if(lookMode){lookMode=false;zoom=priorZoom;$('workspace').classList.remove('look-mode');noticeOverride='返回驾驶位。';noticeUntil=performance.now()+1500;draw();update();return;}
  if(Math.abs(s.v)>.15||!s.park||s.gear!=='N'){noticeOverride='停车、挂空挡并拉驻车制动后才能查看。';noticeUntil=performance.now()+2200;return;}
  s.looks++;lookMode=true;priorZoom=zoom;zoom=2;$('workspace').classList.add('look-mode');input.gas=false;input.brake=false;draw();update();
@@ -87,11 +88,11 @@ function page(name){
  DriveConsole.page(name);activePage=name;input.gas=false;input.brake=true;left=right=false;
  $('workspace').style.display=name==='drive'?'grid':'none';$('tabs').style.display=name==='drive'?'flex':'none';$('footer').style.display=name==='drive'?'flex':'none';$('guide').style.display=name==='guide'?'block':'none';
  $('navDrive').classList.toggle('active',name==='drive');$('navGuide').classList.toggle('active',name==='guide');
- for(const [key,id] of [['lab','navLab'],['inspection','navInspection'],['air','navAir'],['couple','navCouple'],['quiz','navQuiz']]){$(key).hidden=name!==key;$(id).classList.toggle('active',name===key);}
+ for(const [key,id] of [['course','navCourse'],['lab','navLab'],['inspection','navInspection'],['air','navAir'],['couple','navCouple'],['quiz','navQuiz']]){$(key).hidden=name!==key;$(id).classList.toggle('active',name===key);}
  if(name==='drive'){input.brake=false;resize();}
 }
 $('navDrive').onclick=()=>page('drive');$('navGuide').onclick=()=>page('guide');
-for(const [key,id] of [['lab','navLab'],['inspection','navInspection'],['air','navAir'],['couple','navCouple'],['quiz','navQuiz']])$(id).onclick=()=>{page(key);if(window.TrainingUI)window.TrainingUI.open(key);};
+for(const [key,id] of [['course','navCourse'],['lab','navLab'],['inspection','navInspection'],['air','navAir'],['couple','navCouple'],['quiz','navQuiz']])$(id).onclick=()=>{page(key);if(window.TrainingUI)window.TrainingUI.open(key);};
 let scale=1,ox=0,oy=0,vw=0,vh=0,dpr=1;
 function resize(){
  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;
@@ -127,12 +128,16 @@ function drawYard(){
   label(upper?'RIGHT TURN':'LEFT TURN',20,y-4,'#e3e9e5',1.1);
  }
  if(!sc.road)for(const o of sc.obstacles){
+  rect(o.x+.28,o.y+.32,o.w,o.h,'#111e2859');
   rect(o.x,o.y,o.w,o.h,o.kind==='van'?'#84939d':'#253341','#c6d0d4',.11);
   if(o.kind==='van'){
    for(let i=.4;i<o.w;i+=.7)line(o.x+i,o.y+.1,o.x+i,o.y+o.h-.1,'#73838b',.06);
    rect(o.x+.08,o.y+.08,.24,o.h-.16,'#d9a560');label('PARKED',o.x+o.w/2,o.y+o.h/2,'#324551',.68);
   }else for(const [i,y] of [11.5,16.6,21.7].entries()){
-   rect(2.9,y-1.55,.58,3.1,'#d5a850');label('0'+(i+1),1.7,y,'#e7eee8',.78);
+   rect(2.72,y-1.6,.76,3.2,'#101d27');
+   for(let t=-1.45;t<1.55;t+=.5)line(2.76,y+t,3.4,y+t+.21,'#ffcd69',.18);
+   for(const side of [-1,1])rect(3.18,y+side*1.32-.17,.3,.34,'#162026');
+   label('0'+(i+1),1.7,y,'#e7eee8',.78);
   }
  }
  if(sc.goal){
@@ -163,6 +168,10 @@ function drawTrailer(){
   const g=ctx.createLinearGradient(0,-1.3,0,1.3);g.addColorStop(0,'#c2cfd0');g.addColorStop(.55,'#8eaaae');g.addColorStop(1,'#6a838c');
   rect(d.trailerRear,-1.28,d.trailerFront-d.trailerRear,2.56,g,'#d9e3e1',.08);
   for(let x=d.trailerRear+.35;x<.9;x+=.73)line(x,-1.15,x,1.15,'#8ea0a6',.055);
+  for(const side of [-1,1]){
+   line(d.trailerRear+.2,side*1.04,.83,side*1.04,'#768e9b',.06);
+   rect(d.trailerRear+.3,side*.81-.09,.52,.18,'#344f61');
+  }
   rect(d.trailerRear,-1.23,.27,2.46,'#506a76');
   for(let x=d.trailerRear+.35;x<.5;x+=.9){rect(x,-1.31,.35,.08,'#f7e6cd');rect(x+.4,-1.31,.35,.08,'#d1655a');rect(x,1.23,.35,.08,'#f7e6cd');rect(x+.4,1.23,.35,.08,'#d1655a');}
   rect(d.trailerRear-.04,-1.02,.13,.44,'#f77d70');rect(d.trailerRear-.04,.6,.13,.44,'#f77d70');
@@ -183,6 +192,13 @@ function drawTractor(){
   rect(1.4,-1.15,1.1,2.3,'#2f8e7d');
   rect(4.12,-1.12,.38,2.24,'#213e4b','#799fa9',.05);
   rect(4.66,-.91,1.91,1.82,'#4bc5a0','#9bf0d2',.07);
+  for(const side of [-1,1]){
+   rect(1.5,side*1.15-.07,2.4,.14,'#165449');
+   rect(4.79,side*.61-.05,1.4,.1,'#1a7364');
+   rect(2.03,side*1.35-.085,1.28,.17,'#93a9af','#243942',.04);
+   line(4.14,side*.92,4.43,side*.59,'#83b6be',.08);
+  }
+  for(const y of [-.82,-.41,0,.41,.82])circle(4.01,y,.075,'#ffc668');
   rect(6.38,-.87,.23,1.74,'#7d9ba5','#c2d8d9',.05);
   for(let i=0;i<6;i++)line(6.43,-.73+i*.27,6.57,-.73+i*.27,'#3b5459',.06);
   rect(6.45,-1,.19,.34,'#fff0ba');rect(6.45,.66,.19,.34,'#fff0ba');
@@ -243,6 +259,10 @@ function update(){
   $('coachDetail').textContent=drift>1.2?'已偏离参考路线 '+drift.toFixed(1)+'m，先停车观察。':'本段剩余约 '+Math.max(0,step.end-nearest.distance).toFixed(1)+'m · 参考转角并非实际考试要求';
  }else $('coachCard').hidden=true;
  Review.show();
+ if(!playback&&!lookMode&&(s.lowAir||s.airLock)){
+  note.classList.add('alert');
+  note.textContent=(s.airLock?'低压保护 · 自动制动已锁定':'低气压报警 · 请停车')+' · '+Math.round(Math.min(s.air1,s.air2))+' psi'+(s.leakDrill?' · 停车后在仪表结束演练':' · 等待模拟气压恢复');
+ }
  if(!playback&&s.complete&&$('overlay').hidden){const m=T.goalMetrics(s,sc.goal),score=Math.max(0,100-s.contacts*12-s.adjustments*2);$('result').textContent='游戏评分 '+score+'/100 · 耗时 '+fmtTime(s.elapsed)+' · 碰撞 '+s.contacts+' · 前进修正 '+s.adjustments+' · 最大夹角 '+Math.round(s.maxArt||0)+'°'+(m?' · 横向偏差 '+Math.abs(m.lateral).toFixed(2)+'m':'')+' · 镜面训练时间 '+Math.round(100*(s.mirrorTime||0)/Math.max(.01,s.elapsed))+'%'+(sc.variant?' · 随机场 #'+String(variantSeed).slice(-5):'')+'。仅为本游戏评分。';$('overlay').hidden=false;if(!completionRecorded&&window.TrainingUI)window.TrainingUI.recordDrive(current,examDrive,s);completionRecorded=true;}
 }
 function exitPlayback(showResult=true){
