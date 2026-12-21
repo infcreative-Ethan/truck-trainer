@@ -163,7 +163,7 @@ function lab(tab){
 }
 function open(name){if(name==='lab')lab();else if(name==='inspection')renderInspection();else if(name==='air')renderAir();else if(name==='couple')renderCouple();else if(name==='quiz')renderQuiz();}
 function go(name){page(name);open(name);}
-function recordDrive(id,exam,state){const entry={id,exam,contacts:state.contacts,adjustments:state.adjustments,looks:state.looks,duration:state.elapsed,maxArt:state.maxArt,maxSpeed:state.maxSpeed,variantSeed:state.variantSeed||0,mirrorTime:state.mirrorTime||0,mirrorExam:!!state.mirrorExam,time:Date.now()};progress.drive[id]=entry;progress.driveHistory=[...(progress.driveHistory||[]),entry].slice(-100);save();}
+function recordDrive(id,exam,state){const entry={id,exam,feet:Truck.D.feet,slider:Truck.D.slider,contacts:state.contacts,adjustments:state.adjustments,looks:state.looks,duration:state.elapsed,maxArt:state.maxArt,maxSpeed:state.maxSpeed,variantSeed:state.variantSeed||0,mirrorTime:state.mirrorTime||0,mirrorExam:!!state.mirrorExam,time:Date.now()};progress.drive[id]=entry;progress.driveHistory=[...(progress.driveHistory||[]),entry].slice(-100);save();}
 window.TrainingUI={open,recordDrive};
 const requested=new URLSearchParams(location.search).get('screen');if(['lab','inspection','air','couple','quiz','guide'].includes(requested))go(requested);
 })();

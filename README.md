@@ -1,15 +1,24 @@
 # 北美卡车训练场 / North American Truck Trainer
 
-Original offline 2D CDL learning game for a tractor and 53-foot semi-trailer. Not an official CDL product or a validated real-vehicle simulator.
+Original offline 2D CDL learning game for a tractor and adjustable semi-trailer. Not an official CDL product or a validated real-vehicle simulator.
 
 ## Download Android APK / 安卓安装包
 
-- [Latest: TruckTrainer v0.6.0 APK](downloads/TruckTrainer-v0.6.0.apk) (Android 6.0+, API 23; development-signed)
+- [Latest: TruckTrainer v0.7.0 APK](downloads/TruckTrainer-v0.7.0.apk) (Android 6.0+, API 23; development-signed)
+- [Previous: TruckTrainer v0.6.0 APK](downloads/TruckTrainer-v0.6.0.apk)
 - [Previous: TruckTrainer v0.5.0 APK](downloads/TruckTrainer-v0.5.0.apk)
 - [Previous: TruckTrainer v0.4.0 APK](downloads/TruckTrainer-v0.4.0.apk)
 - [Previous: TruckTrainer v0.3.0 APK](downloads/TruckTrainer-v0.3.0.apk)
 
 The physics model and browser interactions were tested; physical Android-device testing is still pending. No network permission is required. 下载后可在安卓手机上安装，游戏为离线 2D 学习模拟，不是官方 CDL 考试软件或真实车辆操作指南。
+
+## v0.7.0
+
+- Driving screen: tap 仪表 for gear, speed, simulated RPM, two air readings, turn signals, hazards, headlights and engine control. The vehicle starts running. The simulated ignition interlock requires neutral and the parking brake while stopped. The separate cab trainer remains available.
+- Tap the trailer length on the bottom bar while stopped to choose 40, 48 or 53 feet, adjust the tandem position by 1.15 m either side of the nominal center or enable optional forward steering return. Changes of vehicle geometry restart the current course and discard that run's replay. Geometry and steering preferences persist locally.
+- Both the manual center button and C key now unwind the wheel over time. Turning the wheel interrupts centering. Reverse driving keeps manual control. These rates, dimensions and pressure responses are illustrative, with no manufacturer calibration.
+- New loading dock (tail center in the yellow band) and truck stop (back between parked trailers) with solid obstacles and reference routes. Starting trailer headings on curved backing lessons are recalculated for the selected axle location.
+- Nine setups tested across eleven goal-based courses, plus free driving. Original air tests and the driving readouts run independently.
 
 ## v0.6.0
 
@@ -76,8 +85,9 @@ Optional query parameter ?screen=lab, inspection, air, couple, quiz, or guide op
     node tests/mirrors.test.js
     node tests/walkaround.test.js
     node tests/lab.test.js
+    node tests/rig.test.js
 
-The tests cover rotation conversion and travel limits, turning geometry, proportional pedals, straight parking, all nine goal-based demonstration routes, all simulated air-brake and functional-brake fault cases, coupling sequences and question banks. tests/ui-smoke-inject.js can be appended to a temporary copy of index.html after the application scripts to test navigation and interaction with an isolated headless browser.
+The tests cover rotation conversion and travel limits, turning geometry, proportional pedals, straight parking, all eleven goal-based demonstration routes, all simulated air-brake and functional-brake fault cases, coupling sequences and question banks. tests/ui-smoke-inject.js can be appended to a temporary copy of index.html after the application scripts to test navigation and interaction with an isolated headless browser.
 
 ## Build APK on Windows
 

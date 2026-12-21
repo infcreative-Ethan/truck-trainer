@@ -118,3 +118,36 @@
  #lab [data-lab^=read]{min-height:32px}
 }
 @media(max-width:610px){.bench{grid-template-columns:1fr}#lab .two-grid{grid-template-columns:1fr}}
+
+/* Live driving instruments and trailer settings */
+#driveInstruments{display:flex;align-items:center;gap:7px;justify-content:space-between;min-height:45px;font-size:12px;white-space:nowrap;overflow-x:auto;touch-action:pan-x;scrollbar-width:none}
+#driveInstruments button,#rigOptions button{padding:8px 12px;font-size:12px;touch-action:manipulation}
+#driveInstruments .on,#applyRig,#dashBtn.on{color:#b7ffdc;background:#245345;border-color:#6abe9a}
+#driveInstruments .blink{color:#19271e;background:#82f9bb}
+#gearLive{min-width:105px;font-weight:bold;color:#a1ebc9}
+#gearLive.braking{color:#ff938b}
+.liveGauge{flex:1;max-width:168px;min-width:76px;position:relative;font-size:10px;color:#a0baca;background:#1b2c36;padding:5px 8px 7px;border-radius:6px;overflow:hidden}
+.liveGauge b{font-size:15px;color:#e4f5ee;font-variant-numeric:tabular-nums}
+.liveGauge:after{content:'';position:absolute;left:0;bottom:0;height:3px;background:#70deae;width:var(--fill)}
+#rigOptions{position:fixed;z-index:20;inset:0;background:#061118cc;display:grid;place-items:center;padding:8px}
+#rigOptions section{width:min(480px,98vw);max-height:94vh;overflow:auto;touch-action:pan-y;background:#14242f;border:1px solid #45606c;border-radius:14px;padding:15px 19px;font-size:13px}
+#rigOptions h2{font-size:17px;margin:0 0 10px}
+.rigSelects{display:grid;grid-template-columns:1fr 1fr;gap:14px;color:#b8cbd3}
+.rigSelects select{font-size:14px;width:100%;display:block;background:#20353e;color:white;border:1px solid #456272;border-radius:7px;padding:6px;margin-top:4px}
+#boxPreview{position:relative;border-radius:3px;background:repeating-linear-gradient(90deg,#a6babf 0 10px,#8b9fa3 10px 11px);height:29px;margin:16px 0 13px;display:flex;align-items:center}
+#boxPreview span{margin-left:6%;font-size:11px;background:#154137;color:#dcffed;padding:2px 4px;border-radius:3px}
+#axlePreview{position:absolute;transform:translateX(-50%);height:39px;width:24px;border-left:9px solid #08151d;border-right:9px solid #08151d;box-shadow:0 0 0 1px #8196a2;border-radius:4px}
+#rigMeasure{color:#9af1ce;font-variant-numeric:tabular-nums}
+.assistLabel{display:flex;align-items:center;gap:6px;margin-top:8px}
+.assistLabel input{width:18px;height:18px;accent-color:#5ad19f}
+#rigOptions p{color:#b5c9d1;font-size:12px;line-height:1.45;margin:6px 0}
+#rigOptions .actions{justify-content:flex-end}
+.footer .buttons,.footer .buttons button{touch-action:pan-x}
+@media(max-height:480px),(max-width:940px){
+ #driveInstruments{min-height:30px;gap:4px;font-size:11px}
+ #driveInstruments button{padding:6px;font-size:11px}
+ .liveGauge{padding:4px 5px 6px;font-size:9px;min-width:60px}.liveGauge b{font-size:12px}
+ #gearLive{min-width:85px}
+ #rigOptions section{padding:10px 15px}
+ #rigOptions button{padding:6px 10px}
+}

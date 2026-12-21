@@ -4,6 +4,20 @@
   'use strict';
   const PI=Math.PI,RAD=PI/180,MAX_STEER=35*RAD,WORLD={w:52,h:34};
   const D={wheelbase:5.5,hitch:0.45,axle:11.5,tractorFront:6.7,tractorRear:-1.3,trailerFront:1.0,trailerRear:-15.15,width:2.6};
+  // One active rig per yard. Changes require a fresh session and fresh replay samples.
+  function configure(feet=53,slider=0){
+    if(![40,48,53].includes(feet)||![-1,0,1].includes(slider))throw RangeError('Invalid trailer setup');
+    D.feet=feet;D.slider=slider;
+    D.trailerRear=-(15.15-(53-feet)*.3048);
+    D.axle=-D.trailerRear-3.65+slider*1.15;
+    return D;
+  }
+  configure();
+  function unwind(angle,turns,speed,dt,manual,assist){
+    const current=wheelFromRoad(angle,turns);
+    const rate=manual?450:assist&&speed>.05?Math.min(190,85*speed):0;
+    return roadFromWheel(Math.sign(current)*Math.max(0,Math.abs(current)-rad(rate)*dt),turns);
+  }
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
   const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
   const rad=d=>d*RAD;
@@ -27,6 +41,8 @@
     parallel:{name:'平行停车',en:'Parallel parking',start:{x:40.5641,y:25.1131,theta:0,phi:-.0644513},goal:{x:3.5,y:26,w:17.9,h:4.2,angle:0},tip:'额外训练：将挂车平行移入靠边车位，观察侧向间隙。'},
     roadRight:{name:'路口右转',en:'Right turn',gear:'D',world:{w:76,h:60},road:true,start:{x:18,y:16,theta:0,phi:0},goal:{x:38,y:54,w:9,h:3.8,angle:PI/2,type:'nose'},tip:'道路模拟：前进至路口，观察挂车内轮差，右转后在停车框内停车。'},
     roadLeft:{name:'路口左转',en:'Left turn',gear:'D',world:{w:76,h:60},road:true,start:{x:18,y:44,theta:0,phi:0},goal:{x:38,y:2.2,w:9,h:3.8,angle:-PI/2,type:'nose'},tip:'道路模拟：前进至路口，观察挂车转弯轨迹，左转后在停车框内停车。'},
+    depot:{name:'货运码头',en:'Loading dock',start:{x:40,y:16.6,theta:0,phi:0},goal:{x:3.5,y:14.85,w:18.2,h:3.5,angle:0,dock:true},tip:'将挂车倒入 02 号月台，车尾停在黄色带内。'},
+    plaza:{name:'卡车停车场',en:'Truck stop',start:{x:40.5641,y:19.2631,theta:0,phi:-.0644513},goal:{x:3.5,y:20.3,w:17.9,h:3.9,angle:0},tip:'偏移倒入两辆停放的挂车之间，留意车尾外摆。'},
     free:{name:'自由练习',en:'Free practice',start:{x:29,y:16.6,theta:0,phi:0},goal:null,tip:'自由体验前进、倒车与挂车铰接。观察转向角和夹角。'}
   };
   function scenario(id){
@@ -35,7 +51,14 @@
     const world=cfg.world||WORLD;
     if(cfg.goal){
       const g=cfg.goal;
-      if(cfg.road){
+      if(id==='depot'){
+        obstacles.push({x:.4,y:7,w:3.1,h:19,kind:'building'});
+        for(const y of [10.2,20.4])obstacles.push({x:3.6,y,w:15.9,h:2.6,kind:'van'});
+        for(const y of [14.4,18.8])for(const x of [6,12,19])cones.push({x,y,r:.2});
+      }else if(id==='plaza'){
+        for(const y of [8,14,25.5,30])obstacles.push({x:2.5,y,w:15.3,h:2.6,kind:'van'});
+        for(const y of [19.75,24.75])cones.push({x:4,y,r:.24});
+      }else if(cfg.road){
         const flip=id==='roadLeft';
         // Broad, original L-shaped practice lanes. Curbs are solid training obstacles.
         const ops=[{x:0,y:0,w:76,h:8},{x:0,y:24,w:31,h:36},{x:54,y:24,w:22,h:36},{x:61,y:8,w:15,h:16}];
@@ -57,7 +80,29 @@
         for(let x=g.x+.4;x<=end;x+=3.4){cones.push({x,y:g.y-.65,r:.22},{x,y:g.y+g.h+.65,r:.22});}
       }
     }
-    return {...cfg,world,cones,obstacles};
+    const sc={...cfg,world,cones,obstacles};
+    if(id==='depot')sc.route=[[40+D.hitch+D.trailerRear-4.1,0]];
+    if(D.slider!==0||D.feet!==53){
+      if(cfg.goal&&cfg.goal.type!=='nose'&&id!=='depot'&&id!=='straight'){
+        // Invert the trailer's discrete yaw update over the prescribed tractor path.
+        // This keeps the same terminal heading for a different tandem location.
+        const q={...cfg.start,v:-1},history=[];
+        for(const [len,angle] of lessons[id]){
+          q.steer=rad(angle);
+          for(let d=0;d<len-1e-8;d+=.05){
+            const dt=Math.min(.05,len-d),omega=q.v*Math.tan(q.steer)/D.wheelbase;
+            history.push([q.theta+omega*dt*.5,omega,dt]);integrate(q,dt);
+          }
+        }
+        let phi=cfg.goal.angle;
+        for(let i=history.length-1;i>=0;i--){
+          const [th,w,dt]=history[i],end=phi;
+          for(let j=0;j<5;j++)phi=end-dt*(-Math.sin(th-phi)+D.hitch*w*Math.cos(th-phi))/D.axle;
+        }
+        sc.start={...cfg.start,phi};
+      }
+    }
+    return sc;
   }
   function initial(id='straight',sc=scenario(id)){
     const start=sc.start;
@@ -128,6 +173,7 @@
       return Math.abs(wrap(s.phi-g.angle))<rad(6)&&corners(b).every(p=>{const dx=p.x-g.x,dy=p.y-g.y;return Math.abs(dx*c+dy*n)<=g.w/2-.12&&Math.abs(-dx*n+dy*c)<=g.h/2-.12;});
     }
     const body=bodies(s)[1];
+    if(g.dock&&Math.abs(body.x+D.trailerRear*Math.cos(s.phi)-4.1)>.36)return false;
     return Math.abs(wrap(s.phi-g.angle))<rad(6)&&corners(body).every(p=>p.x>=g.x+.12&&p.x<=g.x+g.w-.12&&p.y>=g.y+.12&&p.y<=g.y+g.h-.12);
   }
   function integrate(s,dt){
@@ -146,8 +192,8 @@
     if(!g)return null;
     let x,y,a;
     if(g.type==='nose'){x=s.x+D.tractorFront*Math.cos(s.theta);y=s.y+D.tractorFront*Math.sin(s.theta);a=s.theta;}
-    else{const h=hitch(s),mid=(D.trailerRear+D.trailerFront)/2;x=h.x+mid*Math.cos(s.phi);y=h.y+mid*Math.sin(s.phi);a=s.phi;}
-    const gx=g.type==='angled'?g.x:g.x+g.w/2,gy=g.type==='angled'?g.y:g.y+g.h/2;
+    else{const h=hitch(s),mid=g.dock?D.trailerRear:(D.trailerRear+D.trailerFront)/2;x=h.x+mid*Math.cos(s.phi);y=h.y+mid*Math.sin(s.phi);a=s.phi;}
+    const gx=g.dock?4.1:g.type==='angled'?g.x:g.x+g.w/2,gy=g.type==='angled'?g.y:g.y+g.h/2;
     const dx=x-gx,dy=y-gy,c=Math.cos(g.angle),n=Math.sin(g.angle);
     return {distance:Math.hypot(dx,dy),longitudinal:dx*c+dy*n,lateral:-dx*n+dy*c,angle:Math.abs(wrap(a-g.angle))/RAD};
   }
@@ -156,7 +202,7 @@
     dt=clamp(dt,0,.05);
     const throttle=clamp(Number(input.gas)||0,0,1),braking=clamp(Number(input.brake)||0,0,1);
     const speedScale=clamp(Number(input.limit)||1,.3,1);
-    const target=braking||s.park?0:throttle*(s.gear==='D'?3.4:s.gear==='R'?-1.9:0)*speedScale;
+    const target=braking||s.park||s.engine===false?0:throttle*(s.gear==='D'?3.4:s.gear==='R'?-1.9:0)*speedScale;
     const rate=braking?1.5+4.5*braking:throttle?1.45:2.3;
     s.v+=clamp(target-s.v,-rate*dt,rate*dt);
     const old={x:s.x,y:s.y,theta:s.theta,phi:s.phi};
@@ -196,7 +242,7 @@
     return result;
   }
   const lessons={
-    forwardStop:[[16.9,0]],straight:[[15.8,0]],forwardOffset:[[7,30],[7,-30],[7,0]],
+    plaza:[[10,0],[6,25],[6,-25]],forwardStop:[[16.9,0]],straight:[[15.8,0]],forwardOffset:[[7,30],[7,-30],[7,0]],
     offset:[[10,0],[6,25],[6,-25]],alley:[[12,0],[PI/2*D.wheelbase/Math.tan(rad(35)),35],[1,0]],
     angled:[[12,0],[PI/4*D.wheelbase/Math.tan(rad(35)),35],[2,0]],parallel:[[10,0],[6,25],[6,-25]],
     roadRight:[[14,0],[PI/2*D.wheelbase/Math.tan(rad(28)),28],[22,0]],
@@ -248,5 +294,5 @@
     if(widthDelta!==0){const fixed={...variant,goal:{...base.goal},cones:base.cones.map(o=>({...o})),widthDelta:0};if(mirror){fixed.goal.y=base.world.h-fixed.goal.y-(fixed.goal.type==='angled'?0:fixed.goal.h);fixed.goal.angle=-fixed.goal.angle;for(const o of fixed.cones)o.y=base.world.h-o.y;}if(!collision(initial(id,fixed),fixed)&&!fits(initial(id,fixed),fixed.goal)&&demo(id,fixed))return fixed;}
     return base;
   }
-  return {RAD,D,WORLD,MAX_STEER,clamp,wrap,rad,vec,hitch,scenario,initial,bodies,corners,collision,clearance,clearanceDetail,coachingRisk,fits,goalMetrics,step,gear,predict,integrate,settings,steeringRatio,roadFromWheel,wheelFromRoad,frontAngles,lessons,demo,variantIds,variantScenario};
+  return {configure,unwind,RAD,D,WORLD,MAX_STEER,clamp,wrap,rad,vec,hitch,scenario,initial,bodies,corners,collision,clearance,clearanceDetail,coachingRisk,fits,goalMetrics,step,gear,predict,integrate,settings,steeringRatio,roadFromWheel,wheelFromRoad,frontAngles,lessons,demo,variantIds,variantScenario};
 });

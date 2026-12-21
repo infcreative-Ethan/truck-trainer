@@ -52,7 +52,7 @@ function renderView(ctx,r,s,sc,wide,focused){
  const world=sc.world||T.WORLD;for(let gx=0;gx<=world.w;gx+=5)line({x:gx,y:0},{x:gx,y:world.h},'#84918d50',.6);for(let gy=0;gy<=world.h;gy+=5)line({x:0,y:gy},{x:world.w,y:gy},'#84918d50',.6);
  loop([{x:.3,y:.3},{x:world.w-.3,y:.3},{x:world.w-.3,y:world.h-.3},{x:.3,y:world.h-.3}],'#e2c887',1.2);
  const gc=goalCorners(sc.goal);if(gc.length){loop(gc,'#90f2b6',1.8);const mid1=mix(gc[0],gc[3],.5),mid2=mix(gc[1],gc[2],.5);ctx.setLineDash([4,4]);line(mid1,mid2,'#a9e9bcaa',1);ctx.setLineDash([]);}
- for(const o of sc.obstacles||[]){const pts=[{x:o.x,y:o.y},{x:o.x+o.w,y:o.y},{x:o.x+o.w,y:o.y+o.h},{x:o.x,y:o.y+o.h}];loop(pts,'#d5dfc7',1.5);for(let i=0;i<4;i++)face(pts[i],pts[(i+1)%4],.35,0,'#314f40','#688674');}
+ for(const o of sc.obstacles||[]){const pts=[{x:o.x,y:o.y},{x:o.x+o.w,y:o.y},{x:o.x+o.w,y:o.y+o.h},{x:o.x,y:o.y+o.h}];loop(pts,'#d5dfc7',1.5);for(let i=0;i<4;i++)face(pts[i],pts[(i+1)%4],o.kind?4:.35,0,o.kind?'#718796':'#314f40',o.kind?'#dce1db':'#688674');}
  // Far objects first. Cones whose sight line is covered by a trailer or tractor are omitted.
  for(const o of sc.cones.slice().sort((a,b)=>local(c,b).depth-local(c,a).depth)){
   if(!visible(c,o,s))continue;const p=pos(o),top=pos(o,.72);if(!p||!top)continue;const rw=Math.max(1.3,f*o.r/p.depth);polygon(ctx,[{x:p.x-rw,y:p.y},{x:p.x+rw,y:p.y},{x:top.x,y:top.y}],'#f59842','#bf6733',.6);const yy=top.y+(p.y-top.y)*.57;ctx.strokeStyle='#fff0cd';ctx.lineWidth=Math.max(.7,rw*.42);ctx.beginPath();ctx.moveTo(p.x-rw*.55,yy);ctx.lineTo(p.x+rw*.55,yy);ctx.stroke();

@@ -59,6 +59,16 @@
   assert(document.querySelector('#lab .result-card').textContent.includes('1 / 5'),'diagnosis review');
   click('#navQuiz');click('#qHome');assert(document.querySelector('#quiz').textContent.includes('操作台 · 最近五次'),'lab history');
   click('#navDrive');
+  click('.tab[data-id="depot"]');click('#rigBtn');
+  document.querySelector('#rigLength').value='40';document.querySelector('#rigAxle').value='1';
+  click('#applyRig');assert(T.D.feet===40&&T.D.slider===1&&lesson,'short rig');
+  click('#dashBtn');click('#runleft');click('#runbeam');assert(s.indicator==='left'&&s.beam,'live lamps');
+  click('#runengine');assert(s.engine,'ignition interlock');
+  click('.gear[data-g="N"]');click('#park');click('#runengine');assert(!s.engine,'engine stop');
+  click('#runengine');assert(s.engine,'engine restart');
+  click('#dashBtn');click('.tab[data-id="plaza"]');assert(lesson&&sc.obstacles.length===4,'parking bay');
+  click('#rigBtn');document.querySelector('#rigLength').value='53';document.querySelector('#rigAxle').value='0';click('#applyRig');
+  click('.tab[data-id="straight"]');
   document.body.dataset.uiResult='UI_TEST_PASS';
  }catch(e){document.body.dataset.uiResult='UI_TEST_FAIL: '+e.message;console.error(e);}
 })();

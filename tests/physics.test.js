@@ -63,4 +63,4 @@ for(const id of Object.keys(T.settings).filter(x=>x!=='free')){
  for(const p of lesson.samples){assert(!T.collision(p,sc),id+' collision-free demo sample');assert(Math.abs(T.wrap(p.theta-p.phi))<T.rad(75));}
  assert(T.fits(lesson.samples[lesson.samples.length-1],sc.goal),id+' demo reaches goal');
 }
-console.log('All physics tests passed: initial safety, steering, proportional pedals, collision, all nine target demonstrations and prediction.');
+console.log('All physics tests passed: initial safety, steering, proportional pedals, collision, all target demonstrations and prediction.');
