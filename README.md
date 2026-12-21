@@ -4,11 +4,19 @@ Original offline 2D CDL learning game for a tractor and 53-foot semi-trailer. No
 
 ## Download Android APK / 安卓安装包
 
-- [Latest: TruckTrainer v0.5.0 APK](downloads/TruckTrainer-v0.5.0.apk) (Android 6.0+, API 23; development-signed)
+- [Latest: TruckTrainer v0.6.0 APK](downloads/TruckTrainer-v0.6.0.apk) (Android 6.0+, API 23; development-signed)
+- [Previous: TruckTrainer v0.5.0 APK](downloads/TruckTrainer-v0.5.0.apk)
 - [Previous: TruckTrainer v0.4.0 APK](downloads/TruckTrainer-v0.4.0.apk)
 - [Previous: TruckTrainer v0.3.0 APK](downloads/TruckTrainer-v0.3.0.apk)
 
 The physics model and browser interactions were tested; physical Android-device testing is still pending. No network permission is required. 下载后可在安卓手机上安装，游戏为离线 2D 学习模拟，不是官方 CDL 考试软件或真实车辆操作指南。
+
+## v0.6.0
+
+- Open 操作台 for an independent offline 2D practice station. Twelve bilingual cab prompts, interactive switches, animated instrument needles, turn signals, headlights, washers, wipers and a visual horn indicator. The dashboard is a stationary teaching model. It does not change the driving yard.
+- Coupling and uncoupling drills extend the existing 14/8 steps with lateral alignment, incremental movement, separate air and electrical lines, landing gear travel, locks, wheel chocks and a pause to recheck support. Hint highlighting can be disabled. Movement is discrete and several inspection and securing actions are combined.
+- Five shuffled diagnostic cases use readings from the pressure simulator. Reveal all four observations before answering, then review your results. The latest 30 completed lab records are saved locally and the exam center shows the last five.
+- Simulation values, controls and interlocks are simplified learning exercises. Consult the relevant manual and a qualified instructor for actual vehicles.
 
 ## v0.5.0
 
@@ -58,7 +66,7 @@ The bilingual phrases, diagrams and quizzes are original educational summaries. 
 ## Try in browser
 
 Open app/src/main/assets/index.html in a modern browser. Keyboard: arrows left/right steering; Space throttle; Down brake; C center; 1/2/3 D/N/R; P restart.
-Optional query parameter ?screen=inspection, air, couple, quiz, or guide opens that module.
+Optional query parameter ?screen=lab, inspection, air, couple, quiz, or guide opens that module.
 
 ## Tests
 
@@ -67,6 +75,7 @@ Optional query parameter ?screen=inspection, air, couple, quiz, or guide opens t
     node tests/training.test.js
     node tests/mirrors.test.js
     node tests/walkaround.test.js
+    node tests/lab.test.js
 
 The tests cover rotation conversion and travel limits, turning geometry, proportional pedals, straight parking, all nine goal-based demonstration routes, all simulated air-brake and functional-brake fault cases, coupling sequences and question banks. tests/ui-smoke-inject.js can be appended to a temporary copy of index.html after the application scripts to test navigation and interaction with an isolated headless browser.
 

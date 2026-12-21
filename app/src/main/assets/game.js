@@ -74,11 +74,11 @@ function page(name){
  activePage=name;input.gas=false;input.brake=true;left=right=false;
  $('workspace').style.display=name==='drive'?'grid':'none';$('tabs').style.display=name==='drive'?'flex':'none';$('footer').style.display=name==='drive'?'flex':'none';$('guide').style.display=name==='guide'?'block':'none';
  $('navDrive').classList.toggle('active',name==='drive');$('navGuide').classList.toggle('active',name==='guide');
- for(const [key,id] of [['inspection','navInspection'],['air','navAir'],['couple','navCouple'],['quiz','navQuiz']]){$(key).hidden=name!==key;$(id).classList.toggle('active',name===key);}
+ for(const [key,id] of [['lab','navLab'],['inspection','navInspection'],['air','navAir'],['couple','navCouple'],['quiz','navQuiz']]){$(key).hidden=name!==key;$(id).classList.toggle('active',name===key);}
  if(name==='drive'){input.brake=false;resize();}
 }
 $('navDrive').onclick=()=>page('drive');$('navGuide').onclick=()=>page('guide');
-for(const [key,id] of [['inspection','navInspection'],['air','navAir'],['couple','navCouple'],['quiz','navQuiz']])$(id).onclick=()=>{page(key);if(window.TrainingUI)window.TrainingUI.open(key);};
+for(const [key,id] of [['lab','navLab'],['inspection','navInspection'],['air','navAir'],['couple','navCouple'],['quiz','navQuiz']])$(id).onclick=()=>{page(key);if(window.TrainingUI)window.TrainingUI.open(key);};
 let scale=1,ox=0,oy=0,vw=0,vh=0,dpr=1;
 function resize(){
  const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;

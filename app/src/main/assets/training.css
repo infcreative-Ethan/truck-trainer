@@ -78,3 +78,43 @@
  .walk-interact .walk-evidence-tools button{width:100%;min-height:29px;padding:3px 5px;white-space:normal}
  .walk-interact .walk-judges{margin:0;gap:3px}.walk-interact .walk-judges .choice{padding:3px 4px;line-height:1.15;min-height:29px}
 }
+
+/* Stationary cab and articulated equipment practice */
+.bench{display:grid;grid-template-columns:1.33fr 1fr;gap:12px;align-items:start}
+.bench>*{min-width:0}
+.bench canvas{display:block;width:100%;border-radius:10px;border:1px solid #45616c}
+.lab-strip,.lab-count,.lab-task{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.lab-strip{font-size:12px;color:#bcdcd6;padding:9px 2px;flex-wrap:wrap}
+.lab-strip span{background:#1b3039;border-radius:5px;padding:4px 7px}
+.lab-count{font-size:12px;color:#9ebac1;margin-bottom:7px}
+.lab-count b{color:#8ae1bc}
+.lab-task{font-size:15px;margin-bottom:9px}
+.lab-task small{display:block;margin-top:2px}
+#lab button{font-size:12px;padding:8px;line-height:1.2}
+#lab .sel{background:#245447;color:#b9ffe1;border-color:#66c4a2}
+#lab button:disabled{opacity:.57}
+.lab-task button{flex-shrink:0}
+.lab-keys,.lab-diag{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.lab-keys.cab-keys,.lab-diag{grid-template-columns:repeat(2,minmax(0,1fr))}
+.lab-keys button{min-height:35px}
+#lab [data-lab=red]{border-left:4px solid #f87771}
+#lab [data-lab=blue]{border-left:4px solid #65bcff}
+.lab-msg{color:#ffcf92;font-size:12px;margin:8px 0 3px}
+#lab [data-lab^=read]{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:6px;min-height:38px}
+#lab summary{font-size:12px;color:#b3d2d6;margin-top:10px;cursor:pointer}
+#lab .rowline .bad{color:#ffb399}
+@media(max-height:480px),(max-width:950px){
+ .bench{grid-template-columns:1.24fr 1fr;gap:7px}
+ #lab .panel-card{padding:7px}
+ #lab button{padding:5px 4px;font-size:11px}
+ #lab .seg button{padding:6px 9px}
+ .lab-task{font-size:13px;margin-bottom:5px}
+ .lab-count,.lab-task small,.lab-strip,.lab-msg{font-size:10px}
+ .lab-strip span{padding:4px}
+ .lab-count{margin-bottom:4px}
+ .lab-keys{gap:4px}
+ .lab-keys button{min-height:28px}
+ .lab-msg{margin:5px 0 2px}
+ #lab [data-lab^=read]{min-height:32px}
+}
+@media(max-width:610px){.bench{grid-template-columns:1fr}#lab .two-grid{grid-template-columns:1fr}}

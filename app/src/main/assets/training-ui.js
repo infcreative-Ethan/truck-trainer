@@ -87,6 +87,8 @@ function renderAir(){
   updateAir();
  }
  root.querySelector('.module-top .seg').insertAdjacentHTML('beforeend',functional);
+ root.querySelector('.module-top .seg').insertAdjacentHTML('beforeend',action('toDiag','故障排查'));
+ by('toDiag').onclick=()=>lab('air');
  by('airLearn').onclick=()=>newAir(false);by('airExam').onclick=()=>newAir(true);by('airFunctional').onclick=()=>newBrake(false);
 }
 function newBrake(exam){airMode='functional';const types=['normal','tractor','trailer','service'];brake=M.newBrake(exam?types[Math.floor(Math.random()*types.length)]:'normal',exam);brakeSaved=false;renderBrake();}
@@ -123,6 +125,8 @@ function renderCouple(){
   TrainingDiagram.draw(r.querySelector('canvas'),'coupling',c);
   bind(r,'[data-operation]',el=>{M.coupleAction(c,el.dataset.operation);renderCouple();});if(by('cSpeak'))by('cSpeak').onclick=()=>speak(next.en);
  }
+ r.querySelector('.module-top .seg').insertAdjacentHTML('afterbegin',action('toRig','2D 实操','primary'));
+ by('toRig').onclick=()=>lab(c.mode==='couple'?'attach':'detach');
  by('cAttach').onclick=()=>newCouple('couple',false);by('cDetach').onclick=()=>newCouple('uncouple',false);by('cTest').onclick=()=>newCouple('couple',true);by('cTestDetach').onclick=()=>newCouple('uncouple',true);
 }
 let qSession=null;
@@ -135,6 +139,7 @@ function renderQuiz(){
   const driven=Object.values(progress.drive),doneExam=driven.filter(x=>x.exam).length;
   r.innerHTML=top+'<div class="two-grid"><div class="panel-card"><h3>CDL 知识题练习</h3><p>原创题库 '+D.quiz.length+' 题 · 中英文、随机顺序与错题解析。</p><div class="category-grid"><button data-quiz="mixed" data-exam="1">综合模拟<small>随机 25 题</small></button><button data-quiz="mixed" data-exam="0">快速练习<small>随机 12 题</small></button>'+['车辆检查','挂接','气刹','驾驶'].map(x=>'<button data-quiz="'+x+'" data-exam="0">'+x+'专项<small>题库内随机练习</small></button>').join('')+'</div><p class="tiny">结果仅供个人复习，题库与正式 CDL 题库不同。</p></div><div class="panel-card"><h3>实操模拟入口</h3><div class="category-grid">'+examLink('车辆检查','全项定位与检查判断','inspection')+examLink('绕车检查','49 个检查点与随机故障','walk')+examLink('四段气刹','随机故障判断','air')+examLink('挂接顺序','挂接与分离','couple')+examLink('车辆控制','十个训练场、无轨迹提示','drive')+'</div><p class="tiny">真实道路考试和口述由人工考官评估，游戏不能代替实车考试。</p></div></div><div class="panel-card" style="margin-top:10px"><h3>本地训练记录</h3><div class="rowline"><span>车辆检查学习</span><b>'+progress.learned.length+'/'+D.items.length+'</b></div><div class="rowline"><span>检查模拟</span><b>'+scoreText(progress.inspection)+'</b></div><div class="rowline"><span>气压制动</span><b>'+scoreText(progress.air)+'</b></div><div class="rowline"><span>挂接 / 分离</span><b>'+scoreText(progress.couple)+' / '+scoreText(progress.uncouple)+'</b></div><div class="rowline"><span>驾驶完成关卡 / 考试模式</span><b>'+driven.length+' / '+doneExam+'</b></div><div class="rowline"><span>知识题最后成绩</span><b>'+scoreText(progress.quiz)+'</b></div></div>'+source;
   const history=progress.driveHistory||[];
+  if(progress.labHistory?.length)r.querySelector('.two-grid + .panel-card').insertAdjacentHTML('beforeend','<h3>操作台 · 最近五次</h3>'+progress.labHistory.slice(0,5).map(x=>'<div class="rowline"><span>'+x.name+' · '+new Date(x.time).toLocaleDateString()+'</span><b>'+x.points+'/'+x.total+' · 偏差 '+x.errors+' 次</b></div>').join(''));
   r.querySelector('.two-grid + .panel-card').insertAdjacentHTML('beforeend','<div class="rowline"><span>制动功能</span><b>'+scoreText(progress.brake)+'</b></div><div class="rowline"><span>英文术语</span><b>'+scoreText(progress.terms)+'</b></div><div class="rowline"><span>最近完成 · 随机场 / 双镜考试</span><b>'+history.filter(x=>x.variantSeed).length+' / '+history.filter(x=>x.mirrorExam).length+'</b></div><div class="rowline"><span>最近训练镜面时间</span><b>'+Math.round(history.reduce((sum,x)=>sum+(x.mirrorTime||0),0)/60)+' 分钟</b></div><div class="rowline"><span>绕车检查最近成绩 / 总次数</span><b>'+scoreText(progress.walk)+' / '+(progress.walkHistory||[]).length+' 次</b></div><div class="rowline"><span>最近绕车缺陷发现 / 误报</span><b>'+(progress.walk?progress.walk.found+'/'+progress.walk.defects+' / '+progress.walk.falseFlags:'—')+'</b></div>');
   bind(r,'[data-quiz]',el=>newQuiz(el.dataset.quiz,el.dataset.exam==='1'));bind(r,'[data-go]',el=>{
    const to=el.dataset.go;if(to==='walk'){iMode='walk';WalkUI.openExam();go('inspection');return;}go(to);
@@ -152,9 +157,13 @@ function renderQuiz(){
  }
  by('qHome').onclick=()=>{qSession=null;renderQuiz();};if(by('qRestart'))by('qRestart').onclick=()=>newQuiz(qSession.category,qSession.exam);
 }
-function open(name){if(name==='inspection')renderInspection();else if(name==='air')renderAir();else if(name==='couple')renderCouple();else if(name==='quiz')renderQuiz();}
+function lab(tab){
+ page('lab');
+ LabUI.open({speak,record(entry){progress.labHistory=[entry,...(progress.labHistory||[])].slice(0,30);save();}},tab);
+}
+function open(name){if(name==='lab')lab();else if(name==='inspection')renderInspection();else if(name==='air')renderAir();else if(name==='couple')renderCouple();else if(name==='quiz')renderQuiz();}
 function go(name){page(name);open(name);}
 function recordDrive(id,exam,state){const entry={id,exam,contacts:state.contacts,adjustments:state.adjustments,looks:state.looks,duration:state.elapsed,maxArt:state.maxArt,maxSpeed:state.maxSpeed,variantSeed:state.variantSeed||0,mirrorTime:state.mirrorTime||0,mirrorExam:!!state.mirrorExam,time:Date.now()};progress.drive[id]=entry;progress.driveHistory=[...(progress.driveHistory||[]),entry].slice(-100);save();}
 window.TrainingUI={open,recordDrive};
-const requested=new URLSearchParams(location.search).get('screen');if(['inspection','air','couple','quiz','guide'].includes(requested))go(requested);
+const requested=new URLSearchParams(location.search).get('screen');if(['lab','inspection','air','couple','quiz','guide'].includes(requested))go(requested);
 })();

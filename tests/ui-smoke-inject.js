@@ -36,6 +36,29 @@
   click('#driveExam');assert(document.getElementById('path').disabled&&document.getElementById('demoBtn').disabled&&document.getElementById('viewBtn').disabled,'mirror exam locked');assert(document.getElementById('angleMetric').hidden&&document.getElementById('clearMetric').hidden,'numeric mirror exam aids off');
   click('.gear[data-g="N"]');click('#park');click('#look');await wait(100);assert(lookMode&&s.looks===1&&!document.getElementById('workspace').classList.contains('mirror-mode'),'secure simulated look');click('#look');await wait(100);assert(!lookMode&&document.getElementById('workspace').classList.contains('mirror-mode'),'returned to mirror');
   click('#driveExam');click('#viewBtn');assert(!document.getElementById('workspace').classList.contains('mirror-mode'),'back to yard');assert(!document.getElementById('workspace').hidden,'driving visible');
+  click('#navLab');
+  const use=k=>click('#lab [data-lab="'+k+'"]');
+  for(const [k] of LabModel.tasks)use(k);
+  assert(document.querySelector('#lab [data-lab=again]'),'cab tasks');
+  click('#navCouple');click('#toRig');use('attach');use('reset');
+  for(const dir of ['attach','detach']){
+   use(dir);use('reset');
+   for(let i=0;i<50;i++){
+    const key=document.querySelector('#lab .lab-keys .sel');
+    if(!key)break;
+    key.click();
+   }
+   assert(document.querySelector('#lab [data-lab=again]'),'rig '+dir);
+  }
+  use('air');use('reset');
+  for(let i=0;i<5;i++){
+   assert(document.querySelector('#lab [data-lab=answernormal]').disabled,'diagnosis gate');
+   for(let j=0;j<4;j++)use('read'+j);
+   use('answernormal');
+  }
+  assert(document.querySelector('#lab .result-card').textContent.includes('1 / 5'),'diagnosis review');
+  click('#navQuiz');click('#qHome');assert(document.querySelector('#quiz').textContent.includes('操作台 · 最近五次'),'lab history');
+  click('#navDrive');
   document.body.dataset.uiResult='UI_TEST_PASS';
  }catch(e){document.body.dataset.uiResult='UI_TEST_FAIL: '+e.message;console.error(e);}
 })();
