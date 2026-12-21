@@ -4,10 +4,18 @@ Original offline 2D CDL learning game for a tractor and 53-foot semi-trailer. No
 
 ## Download Android APK / 安卓安装包
 
-- [Latest: TruckTrainer v0.4.0 APK](downloads/TruckTrainer-v0.4.0.apk) (Android 6.0+, API 23; development-signed)
+- [Latest: TruckTrainer v0.5.0 APK](downloads/TruckTrainer-v0.5.0.apk) (Android 6.0+, API 23; development-signed)
+- [Previous: TruckTrainer v0.4.0 APK](downloads/TruckTrainer-v0.4.0.apk)
 - [Previous: TruckTrainer v0.3.0 APK](downloads/TruckTrainer-v0.3.0.apk)
 
 The physics model and browser interactions were tested; physical Android-device testing is still pending. No network permission is required. 下载后可在安卓手机上安装，游戏为离线 2D 学习模拟，不是官方 CDL 考试软件或真实车辆操作指南。
+
+## v0.5.0
+
+- Interactive walkaround inspection: 11 station locations and 49 inspection points covering 35 component categories, with original close-up 2D graphics and 41 illustrated fault examples. Click a station and component, perform the simulated observation, then classify the component as normal or defective. The simulation covers cab, front, engine bay, left/right steering and drive axles, coupling, trailer sides and rear.
+- Secure the simulated vehicle (parking brake, neutral and wheel chocks) before starting. Select random fault practice, a random fault exam with hidden feedback, or a clean-vehicle practice. The exam allows answer revision before submission; feedback in practice is immediate.
+- Review a detailed bilingual report with correct answers, missed defects, false alarms, unanswered inspection points, and the overall simulated vehicle condition decision. Reopen the illustrated evidence and English inspection expressions. Scores and recent sessions persist locally. Repeat the same simulated vehicle or generate another.
+- 500 seeded inspection sessions, all 41 fault graphics, safety interlocks, feedback/revision, scoring, and browser UI flows tested. These training stations, fault simulations and scoring are educational designs, not exact Pennsylvania exam checkpoints, validated vehicle diagnostic procedures, or an official passing standard.
 
 ## v0.4.0
 
@@ -58,6 +66,7 @@ Optional query parameter ?screen=inspection, air, couple, quiz, or guide opens t
     node tests/reachability.js
     node tests/training.test.js
     node tests/mirrors.test.js
+    node tests/walkaround.test.js
 
 The tests cover rotation conversion and travel limits, turning geometry, proportional pedals, straight parking, all nine goal-based demonstration routes, all simulated air-brake and functional-brake fault cases, coupling sequences and question banks. tests/ui-smoke-inject.js can be appended to a temporary copy of index.html after the application scripts to test navigation and interaction with an isolated headless browser.
 

@@ -31,7 +31,7 @@ h1{font-size:19px;line-height:1.1;margin:0}.subtitle{font-size:10px;color:var(--
 </head>
 <body>
 <main id="app">
-<header><div class="brand"><div class="logo">▰</div><div><h1>北美卡车训练场</h1><div class="subtitle">CDL CLASS A TRAINER</div></div></div><div class="topnav"><button id="navDrive" class="navbutton active">驾驶</button><button id="navInspection" class="navbutton">车辆检查</button><button id="navAir" class="navbutton">气刹</button><button id="navCouple" class="navbutton">挂接</button><button id="navQuiz" class="navbutton">模拟考试</button><button id="navGuide" class="navbutton">指南</button><span class="version">v0.4</span></div></header>
+<header><div class="brand"><div class="logo">▰</div><div><h1>北美卡车训练场</h1><div class="subtitle">CDL CLASS A TRAINER</div></div></div><div class="topnav"><button id="navDrive" class="navbutton active">驾驶</button><button id="navInspection" class="navbutton">车辆检查</button><button id="navAir" class="navbutton">气刹</button><button id="navCouple" class="navbutton">挂接</button><button id="navQuiz" class="navbutton">模拟考试</button><button id="navGuide" class="navbutton">指南</button><span class="version">v0.5</span></div></header>
 <div class="tabs" id="tabs"></div>
 <section class="workspace" id="workspace">
 <div class="side left"><label>方向盘 · STEERING</label><div class="wheel" id="wheel"><svg viewBox="0 0 100 100" id="wheelSvg"><circle cx="50" cy="50" r="39" fill="none" stroke="#111a20" stroke-width="11"/><circle cx="50" cy="50" r="38" fill="none" stroke="#8ba7ad" stroke-width="2"/><path d="M17 44 L42 48 L50 84 L58 48 L83 44" fill="none" stroke="#506773" stroke-width="10" stroke-linejoin="round"/><circle cx="50" cy="50" r="13" fill="#14232b" stroke="#80949a" stroke-width="2"/><path d="M50 10V18" stroke="#76e5b5" stroke-width="5" stroke-linecap="round"/></svg></div><div class="steerread" id="steerRead">0°</div><div class="steer-detail" id="steerDetail">前轮 0° · 0.00 圈</div><div class="steerrow"><button id="left" aria-label="向左转">↶</button><button id="right" aria-label="向右转">↷</button></div><button id="center" class="centerbtn">方向回正</button><label class="ratio-label" for="steerRatio">方向盘总圈数</label><select id="steerRatio" aria-label="方向盘总圈数"><option value="4">4 圈</option><option value="5" selected>5 圈（默认）</option><option value="6">6 圈</option></select><div class="mini">拖动方向盘，转过一整圈即实际旋转 360°。</div></div>
@@ -46,6 +46,7 @@ h1{font-size:19px;line-height:1.1;margin:0}.subtitle{font-size:10px;color:var(--
 <div class="card"><h3>PennDOT 基础车辆控制</h3><p>宾州现代化技能考试涵盖前进定点停车、直线倒车、前进偏移、倒车偏移。游戏采用简化训练场与自定义判定，不等同官方考试尺寸与评分。</p></div>
 <div class="card"><h3>练习模式与考试模式</h3><p>练习可使用轨迹辅助；考试练习关闭轨迹。停车进入目标后，拉驻车制动、挂 N、按鸣笛提交。下车查看按钮仅记录模拟观察次数。</p></div>
 <div class="card"><h3>双镜驾驶 / Mirror practice</h3><p>点击底部“视角”进入左镜、前窗、右镜模式。镜面为依据车组几何实时绘制的 2D 示意；按镜面放大，再点恢复。镜面广角用于观察更宽范围。进入双镜后启用考试练习，俯视和轨迹将锁定，仍可停车、固定车辆后模拟下车查看。</p></div>
+<div class="card"><h3>绕车检查 / Walkaround inspection</h3><p>车辆检查页面进入“绕车检查”。先模拟固定车辆，按 11 个位置绕行；点选部件、检查或测量、判断正常或报告异常。练习可立即反馈及英文朗读；模拟考试提交后显示漏检、误报、总体报告与逐项复盘。</p></div>
 <div class="card"><h3>随机训练场 / Varied courses</h3><p>五种倒车科目支持随机初始位置、左右镜像及不同车位宽度。每个随机场地在生成时自动校验参考路线。重置可复练同一个随机场地；换随机产生新场地，回标准场恢复默认。</p></div>
 <div class="card"><h3>示范、慢速与回放</h3><p>路线教学显示参考轨迹和每一段的方向盘目标转角；示范会自动播放一条验证通过的路线。油门和刹车可按压不同高度控制强度，慢速模式便于细微调整。回放可拖动进度复盘最近一次练习。</p></div>
 </div></section>
@@ -61,6 +62,9 @@ h1{font-size:19px;line-height:1.1;margin:0}.subtitle{font-size:10px;color:var(--
 <script src="training-data.js"></script>
 <script src="training-model.js"></script>
 <script src="training-diagrams.js"></script>
+<script src="walkaround-model.js"></script>
+<script src="walkaround-graphics.js"></script>
+<script src="walkaround-ui.js"></script>
 <script src="training-ui.js"></script>
 </body>
 </html>
