@@ -1,0 +1,10 @@
+build/
+*.keystore
+*.jks
+*.apk
+*.idsig
+.idea/
+local.properties
+
+# Published installation packages only
+!downloads/TruckTrainer-v*.apk

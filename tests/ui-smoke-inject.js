@@ -1,0 +1,31 @@
+// Inject only into a temporary copy of index.html after all app scripts.
+// This tests the rendered controls in an isolated headless browser profile.
+(async function(){
+ const assert=(ok,msg)=>{if(!ok)throw Error(msg);};
+ const click=(selector)=>{const el=document.querySelector(selector);assert(!!el,'missing '+selector);el.click();};
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ try{
+  click('#navInspection');assert(!document.getElementById('inspection').hidden,'inspection visible');
+  click('#inspection [data-group="axle"]');click('#inspection [data-part="tires"]');assert(document.querySelector('#inspection .part-en').textContent==='Tires','tire detail');
+  click('#pMark');assert(document.getElementById('pMark').textContent.includes('已掌握'),'learn mark');
+  click('#iPractice');click('#inspection .hotspot');click('#inspection [data-condition]');assert(document.querySelector('#inspection .choice.correct'),'inspection feedback');click('#iNext');assert(document.querySelector('#inspection .qbar').textContent.includes('2 / 12'),'next inspection');
+  for(let i=1;i<12;i++){click('#inspection .hotspot');click('#inspection [data-condition]');click('#iNext');}
+  assert(document.querySelector('#inspection .result-card'),'inspection result');if(!document.getElementById('iRetry').disabled){click('#iRetry');assert(document.querySelector('#inspection .hotspot'),'retry wrong items');}
+  click('#iTerms');click('#termShow');assert(document.querySelector('#inspection .question-en').textContent!=='Listen and identify','show English term');for(let i=0;i<12;i++){click('#inspection [data-term]');click('#termNext');}assert(document.querySelector('#inspection .result-card'),'term result');
+  click('#navCouple');click('#cTest');for(const step of TrainingData.coupling)click('#couple [data-operation="'+step.state+'"]');assert(document.querySelector('#couple .result-card'),'coupling result');
+  click('#cDetach');for(const step of TrainingData.uncoupling)click('#couple [data-operation="'+step.state+'"]');assert(document.querySelector('#couple .result-card'),'uncoupling result');
+  click('#navQuiz');click('#quiz [data-quiz="mixed"][data-exam="0"]');
+  for(let i=0;i<12;i++){click('#quiz [data-answer]');click('#qNext');}
+  assert(document.querySelector('#quiz .result-card'),'quiz result');
+  click('#navAir');click('#airLearn');click('#air [data-air="chock"]');click('#air [data-air="start"]');
+  await wait(3000);assert(!document.getElementById('airPass').disabled,'air governor ready');click('#airPass');
+  click('#air [data-air="off"]');click('#air [data-air="park"]');click('#air [data-air="trailer"]');click('#air [data-air="hold"]');
+  await wait(6500);assert(!document.getElementById('airPass').disabled,'air leakage ready');click('#airPass');
+  for(let i=0;i<40&&document.getElementById('airPass').disabled;i++)click('#air [data-air="fan"]');assert(!document.getElementById('airPass').disabled,'warning ready');click('#airPass');
+  for(let i=0;i<40&&document.getElementById('airPass').disabled;i++)click('#air [data-air="fan"]');assert(!document.getElementById('airPass').disabled,'emergency ready');click('#airPass');assert(document.querySelector('#air .result-card').textContent.includes('4 / 4'),'air score');
+  click('#airFunctional');click('#air [data-brake="trailer"]');click('#bTest');click('#bPass');click('#air [data-brake="park"]');click('#bTest');click('#bPass');click('#air [data-brake="park"]');click('#air [data-brake="trailer"]');click('#bTest');click('#bPass');assert(document.querySelector('#air .result-card').textContent.includes('3 / 3'),'functional result');
+  click('#navDrive');click('.tab[data-id="roadRight"]');click('#coachBtn');await wait(200);assert(!document.getElementById('coachCard').hidden,'coach visible');click('#demoBtn');await wait(200);assert(!document.getElementById('replayBar').hidden,'demo playing');click('#replayRate');const seek=document.getElementById('replaySeek');seek.value=900;seek.dispatchEvent(new Event('input'));await wait(200);click('#replayExit');click('#zoomBtn');click('#crawlBtn');await wait(200);assert(document.getElementById('zoomBtn').textContent.includes('1.5'),'zoom');
+  click('#driveExam');assert(document.getElementById('path').disabled&&document.getElementById('demoBtn').disabled,'exam aids off');click('.tab[data-id="angled"]');assert(!document.getElementById('workspace').hidden,'driving visible');
+  document.body.dataset.uiResult='UI_TEST_PASS';
+ }catch(e){document.body.dataset.uiResult='UI_TEST_FAIL: '+e.message;console.error(e);}
+})();
