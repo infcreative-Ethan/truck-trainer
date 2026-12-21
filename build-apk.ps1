@@ -3,7 +3,7 @@ param(
     [string]$Jdk = $env:JAVA_HOME,
     [string]$BuildTools = "36.0.0",
     [string]$Platform = "android-36",
-    [string]$Output = "$PSScriptRoot\build\TruckTrainer-v1.0.0.apk"
+    [string]$Output = "$PSScriptRoot\build\TruckTrainer-v1.1.0.apk"
 )
 $ErrorActionPreference = 'Stop'
 if (-not $Jdk) { throw "Set JAVA_HOME or supply -Jdk." }

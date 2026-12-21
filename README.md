@@ -4,7 +4,8 @@ Original offline 2D CDL learning game for a tractor and adjustable semi-trailer.
 
 ## Download Android APK / 安卓安装包
 
-- [Latest: TruckTrainer v1.0.0 APK](downloads/TruckTrainer-v1.0.0.apk) (Android 6.0+, API 23; development-signed)
+- [Latest: TruckTrainer v1.1.0 APK](downloads/TruckTrainer-v1.1.0.apk) (Android 6.0+, API 23; development-signed)
+- [Previous: TruckTrainer v1.0.0 APK](downloads/TruckTrainer-v1.0.0.apk)
 - [Previous: TruckTrainer v0.9.0 APK](downloads/TruckTrainer-v0.9.0.apk)
 - [Previous: TruckTrainer v0.8.0 APK](downloads/TruckTrainer-v0.8.0.apk)
 - [Previous: TruckTrainer v0.7.0 APK](downloads/TruckTrainer-v0.7.0.apk)
@@ -14,6 +15,10 @@ Original offline 2D CDL learning game for a tractor and adjustable semi-trailer.
 - [Previous: TruckTrainer v0.3.0 APK](downloads/TruckTrainer-v0.3.0.apk)
 
 The physics model and browser interactions were tested; physical Android-device testing is still pending. No network permission is required. 下载后可在安卓手机上安装，游戏为离线 2D 学习模拟，不是官方 CDL 考试软件或真实车辆操作指南。
+
+## v1.1.0
+
+English menus, driving controls, inspection tasks and tests. Tap 中文释义 for a bilingual list of terms on the current screen. Close it to continue practicing.
 
 ## v1.0.0
 

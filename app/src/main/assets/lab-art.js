@@ -70,10 +70,10 @@ function draw(canvas,s,cab,t){
   }
   label('FIFTH WHEEL',x+150,36,15,white);line(x+150,42,x+215,159,'#ffd591',1);
   label('KINGPIN',489,31,15,amber);label(s.locked?'LOCKED':'OPEN',594,112,22,ink);
-  label('横向对正',68,294,18);
+  label('Alignment',68,294,18);
   rect(130,282,193,6,'#6b8089');rect(223,266,6,39,mint);rect(214+s.y*27,276,24,19,s.y===0?mint:amber);
-  label(s.y===0?'居中':(s.y<0?'偏左':'偏右')+Math.abs(s.y),373,294,19,s.y===0?mint:amber);
-  label('支腿 '+s.legs+' / 4',523,294,18);label(s.chocked?'轮挡已放':'轮挡已收',696,294,18);
+  label(s.y===0?'Center':(s.y<0?'Left ':'Right ')+Math.abs(s.y),373,294,19,s.y===0?mint:amber);
+  label('Legs '+s.legs+' / 4',523,294,18);label(s.chocked?'Chocks set':'Chocks off',696,294,18);
  }
 }
 return draw;

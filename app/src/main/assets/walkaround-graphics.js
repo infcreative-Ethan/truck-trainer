@@ -16,7 +16,7 @@ function drawMap(canvas){const {rect:R,poly:Q,line:L,ellipse:E,text:S}=painter(c
  E(348,90,15,15,'#c9aa69','#f5d491');S('TRACTOR',250,90,'#d5f5e6',15);S('53′ DRY VAN',595,90,'#dce8e7',17);L([[67,90],[22,90]],'#c7d7d7',2);Q([[22,90],[35,81],[35,99]],'#c7d7d7');
 }
 function draw(canvas,e,ev){const {c,rect:R,poly:Q,line:L,ellipse:E,text:S,crack:X}=painter(canvas,720,340);R(0,0,720,340,P.bg);for(let x=0;x<720;x+=40)L([[x,0],[x,340]],'#233a43',1);for(let y=0;y<340;y+=40)L([[0,y],[720,y]],'#233a43',1);
- if(!ev){R(25,25,670,290,'#203843','#3c5862');E(360,132,48,48,'#2b4a56','#7a9aa8',3);L([[339,131],[354,146],[386,111]],'#a8ccc9',7);S('CLICK INSPECT',360,205,'#a9c8ca',24);S('模拟检查后显示观察结果',360,245,'#c6d9dc',20);return;}
+ if(!ev){R(25,25,670,290,'#203843','#3c5862');E(360,132,48,48,'#2b4a56','#7a9aa8',3);L([[339,131],[354,146],[386,111]],'#a8ccc9',7);S('CLICK INSPECT',360,205,'#a9c8ca',24);S('Inspect for a reading',360,245,'#c6d9dc',20);return;}
  const kind=e.spec.kind,k=ev.code,normal=k==='normal';
  const base=(x=90,y=65,w=540,h=210)=>R(x,y,w,h,'#263942','#68858d');
  const lamp=(x,y,on,color=P.amber)=>{E(x,y,29,29,on?color:'#43565c','#97aeb1',3);E(x-8,y-8,10,10,on?'#fff0bc':'#67777d');};

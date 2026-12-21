@@ -67,7 +67,7 @@ function show(next=tab){
  tab=next;navLabel();
  const tabs=[['run','全流程模拟'],['levels','倒车闯关'],['weak','弱项复练'],['past','历史报告']];
  root.innerHTML='<div class="module-top"><h2>训练计划</h2><div class="seg">'+tabs.map(([v,label])=>btn(v,label,v===tab?'sel':'')).join('')+'</div></div>'+
- (tab==='run'?runView():tab==='levels'?levelsView():tab==='weak'?weakView():'<div class="panel-card"><h3>最近十轮</h3>'+(p.reports.map(r=>'<details><summary>'+new Date(r.finished).toLocaleString()+' · 均分 '+r.average+' · '+(r.passed?'全部达标':'需复练')+'</summary>'+rows(r)+'</details>').join('')||'<p>完成全部 11 项后，这里会保存本轮报告。</p>')+'</div>');
+ (tab==='run'?runView():tab==='levels'?levelsView():tab==='weak'?weakView():'<div class="panel-card"><h3>最近十轮</h3>'+(p.reports.map(r=>'<details><summary>'+new Date(r.finished).toLocaleString('en-US')+' · 均分 '+r.average+' · '+(r.passed?'全部达标':'需复练')+'</summary>'+rows(r)+'</details>').join('')||'<p>完成全部 11 项后，这里会保存本轮报告。</p>')+'</div>');
  root.scrollTop=0;
 }
 root.addEventListener('click',e=>{

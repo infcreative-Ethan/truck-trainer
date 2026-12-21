@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>北美卡车训练场</title>
+<title>Truck Trainer</title>
 <style>
 :root{color-scheme:dark;--bg:#0c141b;--panel:#131f29;--panel2:#1b2b36;--line:#30424d;--ink:#ecf2f2;--dim:#91a8b3;--accent:#56d2a1;--gold:#ffba6b;--red:#ff746b}
 *{box-sizing:border-box;touch-action:manipulation}html,body{height:100%;margin:0;overscroll-behavior:none}body{background:var(--bg);color:var(--ink);font-family:system-ui,Arial,sans-serif;overflow:hidden;user-select:none}
@@ -31,9 +31,9 @@ h1{font-size:19px;line-height:1.1;margin:0}.subtitle{font-size:10px;color:var(--
 </head>
 <body>
 <main id="app">
-<header><div class="brand"><div class="logo">▰</div><div><h1>北美卡车训练场</h1><div class="subtitle">CDL CLASS A TRAINER</div></div></div><div class="topnav"><button id="navDrive" class="navbutton active">驾驶</button><button id="navLab" class="navbutton">操作台</button><button id="navInspection" class="navbutton">车辆检查</button><button id="navAir" class="navbutton">气刹</button><button id="navCouple" class="navbutton">挂接</button><button class="navbutton" id="navCourse">训练计划</button><button id="navQuiz" class="navbutton">模拟考试</button><button id="navGuide" class="navbutton">指南</button><button class="navbutton" id="navSound">声音</button><span class="version">v1.0</span></div></header>
+<header><div class="brand"><div class="logo">▰</div><div><h1>北美卡车训练场</h1><div class="subtitle">CDL CLASS A TRAINER</div></div></div><div class="topnav"><button id="navDrive" class="navbutton active">驾驶</button><button id="navLab" class="navbutton">操作台</button><button id="navInspection" class="navbutton">车辆检查</button><button id="navAir" class="navbutton">气刹</button><button id="navCouple" class="navbutton">挂接</button><button class="navbutton" id="navCourse">训练计划</button><button id="navQuiz" class="navbutton">模拟考试</button><button id="navGuide" class="navbutton">指南</button><button class="navbutton" id="navSound">声音</button><span class="version">v1.1</span></div><button class="navbutton" id="cnHelp" data-open-cn data-bilingual lang="zh-CN">中文释义</button></header><div id="cnDrawer" data-bilingual hidden><section role="dialog" aria-modal="true" aria-labelledby="cnTitle"><div><strong id="cnTitle">On this screen · 中文释义</strong><button id="closeCn">Close ×</button></div><div id="cnRows" lang="zh-CN"></div></section></div>
 <div id="soundPanel" hidden><section role="dialog" aria-modal="true" aria-label="声音与考官">
- <div class="sound-head"><b>声音与考官</b><button id="audioClose">完成</button></div>
+ <div class="sound-head"><b>声音与考官</b><button data-open-cn data-bilingual lang="zh-CN">中文释义</button><button id="audioClose">完成</button></div>
  <div class="sound-grid">
  <div class="sound-controls">
  <label><input id="soundEffects" type="checkbox"> 驾驶音效</label>
@@ -57,7 +57,7 @@ h1{font-size:19px;line-height:1.1;margin:0}.subtitle{font-size:10px;color:var(--
  <button id="runbeam">大灯</button><button id="leakDemo">漏气演练</button><button id="runengine">熄火</button>
 </div>
 <div id="conditions" hidden><section role="dialog" aria-label="环境与后视镜">
-<div class="weather-head"><b>训练环境与后视镜</b><button id="closeSky">完成</button></div>
+<div class="weather-head"><b>训练环境与后视镜</b><button data-open-cn data-bilingual lang="zh-CN">中文释义</button><button id="closeSky">完成</button></div>
 <div class="weather-row"><select id="skyMode" aria-label="天气"><option value="day">晴天</option><option value="rain">雨天</option><option value="night">夜间</option><option value="storm">夜雨</option></select><label><input id="autoWipe" type="checkbox" checked> 前窗自动雨刷</label></div>
 <label class="mirror-slider">左镜<input type="range" id="leftYaw" min="-10" max="10" step="1"><span id="leftValue"></span></label>
 <label class="mirror-slider">右镜<input type="range" id="rightYaw" min="-10" max="10" step="1"><span id="rightValue"></span></label>
@@ -71,7 +71,7 @@ h1{font-size:19px;line-height:1.1;margin:0}.subtitle{font-size:10px;color:var(--
  <div id="rigMeasure"></div>
  <label class="assistLabel"><input type="checkbox" id="rigAssist"> 前进时松手辅助回正</label>
  <p>倒车时保持转角。点「方向回正」可逐步回中，转动方向盘即可打断。更换挂车或轴位会清除本轮回放。</p>
- <div class="actions"><button id="cancelRig">取消</button><button id="applyRig">保存设置</button></div>
+ <div class="actions"><button data-open-cn data-bilingual lang="zh-CN">中文释义</button><button id="cancelRig">取消</button><button id="applyRig">保存设置</button></div>
 </section></div>
 <section class="workspace" id="workspace">
 <div class="side left"><label>方向盘 · STEERING</label><div class="wheel" id="wheel" aria-label="多圈方向盘"><svg viewBox="0 0 100 100" id="wheelSvg"><circle cx="50" cy="50" r="39" fill="none" stroke="#111a20" stroke-width="11"/><circle cx="50" cy="50" r="38" fill="none" stroke="#8ba7ad" stroke-width="2"/><path d="M17 44 L42 48 L50 84 L58 48 L83 44" fill="none" stroke="#506773" stroke-width="10" stroke-linejoin="round"/><circle cx="50" cy="50" r="14" fill="#14232b" stroke="#80949a" stroke-width="2"/><circle cx="50" cy="50" r="8" fill="#293e47"/><path d="M44 47 H56 L53 53 H47Z" fill="#82cbb3"/><path d="M19 28 Q13 37 13 44 M81 28 Q87 37 87 44" fill="none" stroke="#708a95" stroke-width="4" stroke-linecap="round"/><path d="M50 10V18" stroke="#76e5b5" stroke-width="5" stroke-linecap="round"/></svg></div><div class="steerread" id="steerRead">0°</div><div class="steer-detail" id="steerDetail">前轮 0° · 0.00 圈</div><div class="steerrow"><button id="left" aria-label="向左转">↶</button><button id="right" aria-label="向右转">↷</button></div><button id="center" class="centerbtn">方向回正</button><label class="ratio-label" for="steerRatio">方向盘总圈数</label><select id="steerRatio" aria-label="方向盘总圈数"><option value="4">4 圈</option><option value="5" selected>5 圈（默认）</option><option value="6">6 圈</option></select><div class="mini">拖动方向盘，转过一整圈即实际旋转 360°。</div></div>
@@ -106,7 +106,7 @@ h1{font-size:19px;line-height:1.1;margin:0}.subtitle{font-size:10px;color:var(--
 <section class="training-panel" id="quiz" hidden></section>
 <footer class="footer" id="footer"><div class="buttons"><button id="viewBtn">视角 · 俯视</button><button id="dashBtn">仪表</button><button id="compareBtn">倒车陪练</button><button id="skyBtn">晴天 · 调镜</button><button id="rigBtn">挂车</button><button id="randomBtn">随机场</button><button id="standardBtn" hidden>回标准场</button><button id="path" class="on">✓ 预测轨迹</button><button id="trail" class="on">✓ 行驶轨迹</button><button id="driveExam">练习模式</button><button id="signal">鸣笛提交</button><button id="reset">重置</button></div><div class="stats"><span>时间 <b id="time">0:00</b></span><span>前进修正 <b id="adjust">0</b></span><span>查看 <b id="looks">0</b></span><span>距离 <b id="distance">0.0m</b></span></div></footer>
 </main>
-<script src="physics.js"></script>
+<script src="glossary.js"></script><script src="english.js"></script><script src="physics.js"></script>
 <script src="mirrors.js"></script>
 <script src="course.js"></script>
 <script src="drive-console.js"></script>

@@ -84,7 +84,7 @@ function init(){
  document.addEventListener('visibilitychange',()=>{blocked=document.hidden;if(blocked){quiet();cancel();}});
 }
 function tick(t){
- if(!mix||!config.effects||!panel.hidden)return;
+ if(EnglishUI.paused()||!mix||!config.effects||!panel.hidden)return;
  if(blocked||activePage!=='drive'||playback||lookMode||DriveConsole.paused()||Review.paused()||s.complete){
   if(active)quiet();return;
  }

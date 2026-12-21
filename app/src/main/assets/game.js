@@ -30,14 +30,16 @@ function changeWheel(amount){DriveConsole.cancel();setSteer(T.roadFromWheel(T.wh
 $('steerRatio').onchange=()=>{turns=Number($('steerRatio').value);try{localStorage.setItem('truck-turns-07',String(turns));}catch(e){}};
 function bindHold(id,handler){
  const b=$(id),pointers=new Set();
- window.addEventListener('blur',()=>{pointers.clear();handler(false);});
+ window.addEventListener('trainerpause',()=>{input.gas=input.brake=left=right=false;wheelPointer=null;SoundDesk.quiet();});
+window.addEventListener('blur',()=>{pointers.clear();handler(false);});
  b.addEventListener('pointerdown',e=>{e.preventDefault();pointers.add(e.pointerId);b.setPointerCapture(e.pointerId);b.classList.add('pressed');if(pointers.size===1&&!playback&&!lookMode&&!s.complete&&wheelPointer===null)changeWheel(T.rad(id==='left'?-4:4));handler(true);});
  const off=e=>{pointers.delete(e.pointerId);if(!pointers.size){b.classList.remove('pressed');handler(false);}};
  for(const type of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(type,off);
 }
 function bindPedal(id,key){
  const el=$(id);let pointer=null;
- window.addEventListener('blur',()=>{pointer=null;input[key]=false;});
+ window.addEventListener('trainerpause',()=>{input.gas=input.brake=left=right=false;wheelPointer=null;SoundDesk.quiet();});
+window.addEventListener('blur',()=>{pointer=null;input[key]=false;});
  const position=e=>{const r=el.getBoundingClientRect();return T.clamp(1-(e.clientY-r.top)/Math.max(1,r.height),.15,1);};
  el.addEventListener('pointerdown',e=>{if(playback||lookMode)return;e.preventDefault();if(pointer!==null)return;pointer=e.pointerId;el.setPointerCapture(pointer);input[key]=position(e);el.classList.add('pressed');});
  el.addEventListener('pointermove',e=>{if(e.pointerId===pointer)input[key]=position(e);});
@@ -69,11 +71,12 @@ wheel.addEventListener('pointermove',e=>{
 });
 for(const type of ['pointerup','pointercancel','lostpointercapture'])wheel.addEventListener(type,e=>{if(e.pointerId===wheelPointer)wheelPointer=null;});
 const controls=['ArrowLeft','ArrowRight','ArrowDown',' ','c','C','1','2','3','p','P'];
-window.addEventListener('keydown',e=>{if(SoundDesk.paused()||DriveConsole.paused()||Review.paused()||activePage!=='drive'||playback||lookMode||!controls.includes(e.key))return;e.preventDefault();
+window.addEventListener('keydown',e=>{if(EnglishUI.paused()||SoundDesk.paused()||DriveConsole.paused()||Review.paused()||activePage!=='drive'||playback||lookMode||!controls.includes(e.key))return;e.preventDefault();
  if(e.key==='ArrowLeft')left=true;if(e.key==='ArrowRight')right=true;if(e.key===' ')input.gas=true;if(e.key==='ArrowDown')input.brake=true;
  if(e.key.toLowerCase()==='c')DriveConsole.center();if(e.key.toLowerCase()==='p'&&!e.repeat)reset();if(e.key==='1')setGear('D');if(e.key==='2')setGear('N');if(e.key==='3')setGear('R');
 });
 window.addEventListener('keyup',e=>{if(e.key==='ArrowLeft')left=false;if(e.key==='ArrowRight')right=false;if(e.key===' ')input.gas=false;if(e.key==='ArrowDown')input.brake=false;});
+window.addEventListener('trainerpause',()=>{input.gas=input.brake=left=right=false;wheelPointer=null;SoundDesk.quiet();});
 window.addEventListener('blur',()=>{input.gas=false;input.brake=false;left=right=false;wheelPointer=null;
  document.querySelectorAll('.pressed').forEach(el=>el.classList.remove('pressed'));});
 $('reset').onclick=()=>reset();$('again').onclick=()=>reset();
@@ -181,7 +184,7 @@ function drawYard(){
   if(g.dock)rect(3.74,g.y,.72,g.h,'#ecb94d');
   ctx.save();ctx.setLineDash([.45,.38]);const hor=g.w>g.h;
   if(hor)line(g.x,g.y+g.h/2,g.x+g.w,g.y+g.h/2,'#9bd1b6',.055);else line(g.x+g.w/2,g.y,g.x+g.w/2,g.y+g.h,'#9bd1b6',.055);
-  ctx.restore();label(g.type==='nose'?'车头停车框  /  STOP':'目标车位  /  TARGET',g.x+g.w/2,g.y-.9,'#baffcc',.78);
+  ctx.restore();label(g.type==='nose'?'STOP':'TARGET',g.x+g.w/2,g.y-.9,'#baffcc',.78);
   }
   for(const o of sc.cones){
    circle(o.x+.08,o.y+.1,o.r+.07,'#19262b88');circle(o.x,o.y,o.r+.04,'#262c2f');circle(o.x,o.y,o.r,'#f58b48');circle(o.x,o.y,o.r*.57,'#ffdfbd');circle(o.x,o.y,o.r*.3,'#df702c');
@@ -330,7 +333,7 @@ let last=performance.now(),acc=0,started=false;
 function frame(t){
  const delta=Math.min(.1,(t-last)/1000);last=t;
  SoundDesk.tick(t);
- if(SoundDesk.paused()){acc=0;requestAnimationFrame(frame);return;}
+ if(EnglishUI.paused()||SoundDesk.paused()){acc=0;requestAnimationFrame(frame);return;}
  if(activePage==='drive'){
   if(DriveConsole.paused()||Review.paused()){acc=0;requestAnimationFrame(frame);return;}
   if(playback){

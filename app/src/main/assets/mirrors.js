@@ -44,7 +44,7 @@ function renderView(ctx,r,s,sc,wide,focused,yaw){
  const loop=(pts,color,width,z=0)=>{for(let i=0;i<pts.length;i++)line(pts[i],pts[(i+1)%pts.length],color,width,z);};
  const face=(a,b,zt,zb,fill,stroke)=>{const q=segment(c,a,b);if(!q)return;const pts=[pos(q[0],zt),pos(q[1],zt),pos(q[1],zb),pos(q[0],zb)];if(pts.every(Boolean))polygon(ctx,pts,fill,stroke,.65);};
  ctx.fillStyle=focused?'#356f65':'#0b1720';ctx.fillRect(r.x,r.y,r.w,r.h);ctx.strokeStyle=focused?'#91f1c9':'#64818f';ctx.lineWidth=1;ctx.strokeRect(r.x+.5,r.y+.5,r.w-1,r.h-1);
- const label={left:'左镜 · L',right:'右镜 · R',front:'前窗 · F'}[r.id];ctx.fillStyle=focused?'#e6fff1':'#d9e6eb';ctx.font=`700 ${Math.min(11,Math.max(8,r.w/9))}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,r.x+r.w/2,r.y+header/2);
+ const label={left:'Left · L',right:'Right · R',front:'Front · F'}[r.id];ctx.fillStyle=focused?'#e6fff1':'#d9e6eb';ctx.font=`700 ${Math.min(11,Math.max(8,r.w/9))}px system-ui`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,r.x+r.w/2,r.y+header/2);
  ctx.save();ctx.beginPath();ctx.rect(x,y,w,h);ctx.clip();
  const sky=ctx.createLinearGradient(0,y,0,horizon);sky.addColorStop(0,'#87a6b6');sky.addColorStop(1,'#d1dfe0');ctx.fillStyle=sky;ctx.fillRect(x,y,w,horizon-y);
  const ground=ctx.createLinearGradient(0,horizon,0,y+h);ground.addColorStop(0,'#657879');ground.addColorStop(1,'#34474c');ctx.fillStyle=ground;ctx.fillRect(x,horizon,w,y+h-horizon);

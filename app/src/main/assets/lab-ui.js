@@ -68,7 +68,7 @@ root.addEventListener('click',e=>{
  render();
 });
 setInterval(()=>{
- if(root.hidden||mode!=='cab'||document.hidden)return;
+ if(EnglishUI.paused()||root.hidden||mode!=='cab'||document.hidden)return;
  clock+=.05;L.tick(group.cab,.05);
  const cv=root.querySelector('canvas');if(cv)LabArt(cv,group.cab,true,clock);
 },50);

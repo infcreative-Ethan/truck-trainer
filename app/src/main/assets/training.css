@@ -258,3 +258,17 @@
 @media(max-width:640px){.version{display:none}.topnav{gap:2px}.topnav .navbutton{font-size:10px;padding:6px 4px}
  .footer .buttons button{padding:5px 3px;font-size:9px}
 }
+
+/* English controls and on-demand Chinese glossary */
+#cnHelp,[data-open-cn]{flex:none;color:#8af4cd;border:1px solid #427b6b;background:#173b34;border-radius:8px;white-space:nowrap;padding:6px 9px}
+#cnDrawer[hidden]{display:none}
+#cnDrawer{position:fixed;inset:0;display:grid;place-items:center;background:#040d14ca;z-index:999}
+#cnDrawer section{display:flex;flex-direction:column;width:min(660px,94vw);max-height:90vh;background:#11252c;border:1px solid #427369;border-radius:14px;overflow:hidden;color:#f2f8f7}
+#cnDrawer section>div:first-child{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;border-bottom:1px solid #427369}
+#closeCn{background:#8af4cd;color:#102a25;padding:8px 15px;border-radius:8px;font-weight:700}
+#cnRows{overflow:auto;overscroll-behavior:contain;touch-action:pan-y}
+#cnRows div{display:grid;grid-template-columns:1fr 1fr;gap:15px;padding:10px 16px;font-size:14px;line-height:1.45;overflow-wrap:anywhere;border-bottom:1px solid #264149}
+#cnRows span{color:#a3e5d3}
+.part-cn,.question-cn,#capCn,#spokenCn,.tab small,[data-operation] small,.lab-task small,.step-strip small{display:none!important}
+header .topnav{min-width:0;overflow-x:auto}
+@media(max-width:920px){header .brand,header .version{display:none}header{gap:4px}header .navbutton{padding:6px 7px;font-size:12px}}
