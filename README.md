@@ -4,9 +4,18 @@ Original offline 2D CDL learning game for a tractor and 53-foot semi-trailer. No
 
 ## Download Android APK / 安卓安装包
 
-[Download TruckTrainer v0.3.0 APK](downloads/TruckTrainer-v0.3.0.apk) (Android 6.0+, API 23; development-signed). The physics model and browser interactions were tested; physical Android-device testing is still pending. No network permission is required.
+- [Latest: TruckTrainer v0.4.0 APK](downloads/TruckTrainer-v0.4.0.apk) (Android 6.0+, API 23; development-signed)
+- [Previous: TruckTrainer v0.3.0 APK](downloads/TruckTrainer-v0.3.0.apk)
 
-下载后可在安卓手机上安装，游戏为离线 2D 学习模拟，不是官方 CDL 考试软件或真实车辆操作指南。
+The physics model and browser interactions were tested; physical Android-device testing is still pending. No network permission is required. 下载后可在安卓手机上安装，游戏为离线 2D 学习模拟，不是官方 CDL 考试软件或真实车辆操作指南。
+
+## v0.4.0
+
+- Live 2D left/right mirror and forward-window displays derived from the articulated vehicle's current position and heading. Approximate ground-plane projection, trailer body, occlusion, painted target boundaries and cones; no 3D engine or measured optical model. Tap an individual view to enlarge it and tap it again to restore all three; toggle standard/wide mirror coverage.
+- Mirror practice hides the global top-down map and trajectory cues. Starting exam practice while in mirror view locks that view, suppresses numeric articulation/clearance cues and disables in-progress replay; a stationary simulated out-of-cab look remains available after neutral and parking brake. The mirror exam is a game exercise, not the official CDL skills test.
+- Seeded random variations for straight, offset, alley, angled and parallel backing: different starting distance/approach angles, left/right mirrored layouts and varying lane width. Each generated course is checked against its reference route before use; resetting repeats the same seed, while changing the course generates another seed. The original layouts remain available.
+- Added game-only articulation growth, tractor-swing and trailer-clearance coaching alerts, extended local driving history (last 100 completed sessions) with mirror practice time, mirrored exam and randomized-course results, and completion feedback.
+- Tests validate left/right view orientation, occlusion and clipping, mirror focus, and 400 generated course demonstrations. The two-dimensional mirror graphics are simplified and do not establish real-world clearance, mirror adjustment or an official scoring standard.
 
 ## v0.3.0
 
@@ -48,6 +57,7 @@ Optional query parameter ?screen=inspection, air, couple, quiz, or guide opens t
     node tests/physics.test.js
     node tests/reachability.js
     node tests/training.test.js
+    node tests/mirrors.test.js
 
 The tests cover rotation conversion and travel limits, turning geometry, proportional pedals, straight parking, all nine goal-based demonstration routes, all simulated air-brake and functional-brake fault cases, coupling sequences and question banks. tests/ui-smoke-inject.js can be appended to a temporary copy of index.html after the application scripts to test navigation and interaction with an isolated headless browser.
 

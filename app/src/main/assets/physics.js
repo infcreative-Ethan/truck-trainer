@@ -59,9 +59,9 @@
     }
     return {...cfg,world,cones,obstacles};
   }
-  function initial(id='straight'){
-    const start=scenario(id).start;
-    return {...start,v:0,steer:0,gear:settings[id]?.gear||'R',elapsed:0,distance:0,adjustments:0,contacts:0,contactCooldown:0,hit:false,jackknife:false,complete:false,hold:0,looks:0,park:false,maxArt:0,maxSpeed:0,gearChanges:0};
+  function initial(id='straight',sc=scenario(id)){
+    const start=sc.start;
+    return {...start,v:0,steer:0,gear:sc.gear||settings[id]?.gear||'R',elapsed:0,distance:0,adjustments:0,contacts:0,contactCooldown:0,hit:false,jackknife:false,complete:false,hold:0,looks:0,park:false,maxArt:0,maxSpeed:0,gearChanges:0};
   }
   function points(x,y,a,rear,front,half){
     const c=Math.cos(a),s=Math.sin(a);
@@ -99,15 +99,23 @@
     const w=sc.world||WORLD;
     return bodies(s).some(b=>corners(b).some(p=>p.x<.3||p.x>w.w-.3||p.y<.3||p.y>w.h-.3)||sc.cones.some(o=>hitCircle(b,o))||(sc.obstacles||[]).some(o=>boxGap(b,o)<0));
   }
-  function clearance(s,sc){
+  function clearanceDetail(s,sc){
     const w=sc.world||WORLD;
-    let gap=Infinity;
-    for(const b of bodies(s)){
+    const gaps=bodies(s).map(b=>{
+      let gap=Infinity;
       for(const p of corners(b))gap=Math.min(gap,p.x-.3,w.w-.3-p.x,p.y-.3,w.h-.3-p.y);
       for(const o of sc.cones)gap=Math.min(gap,circleGap(b,o));
       for(const o of sc.obstacles||[])gap=Math.min(gap,boxGap(b,o));
-    }
-    return Math.max(0,gap);
+      return Math.max(0,gap);
+    });
+    return {tractor:gaps[0],trailer:gaps[1],gap:Math.min(...gaps),nearest:gaps[0]<gaps[1]?'tractor':'trailer'};
+  }
+  const clearance=(s,sc)=>clearanceDetail(s,sc).gap;
+  function coachingRisk(s,sc){
+    const gap=clearanceDetail(s,sc),art=Math.abs(wrap(s.theta-s.phi));
+    const next={...s,v:s.gear==='R'?-1:s.gear==='D'?1:0};integrate(next,.5);
+    const growing=Math.abs(wrap(next.theta-next.phi))>art+rad(.4);
+    return {...gap,angle:art/RAD,growing,kind:art>rad(52)?'articulation':gap.gap<.42?gap.nearest:art>rad(32)&&growing?'growing':null};
   }
   function fits(s,g){
     if(!g)return false;
@@ -194,12 +202,12 @@
     roadRight:[[14,0],[PI/2*D.wheelbase/Math.tan(rad(28)),28],[22,0]],
     roadLeft:[[14,0],[PI/2*D.wheelbase/Math.tan(rad(28)),-28],[22,0]]
   };
-  function demo(id){
-    if(!lessons[id])return null;
-    const sc=scenario(id),q=initial(id),dir=q.gear==='D'?1:-1,samples=[{...q}],steps=[],stepDistance=.05;
+  function demo(id,sc=scenario(id)){
+    const route=sc.route||lessons[id];if(!route)return null;
+    const q=initial(id,sc),dir=q.gear==='D'?1:-1,samples=[{...q}],steps=[],stepDistance=.05;
     q.v=dir*1.35;
     let distance=0;
-    for(const [len,steer] of lessons[id]){
+    for(const [len,steer] of route){
       steps.push({start:distance,end:distance+len,steer,gear:q.gear});
       q.steer=rad(steer);
       for(let d=0;d<len-1e-8;d+=stepDistance){
@@ -212,5 +220,33 @@
     samples[samples.length-1]={...q,v:0,complete:true};
     return {samples,steps,length:distance,duration:q.elapsed};
   }
-  return {RAD,D,WORLD,MAX_STEER,clamp,wrap,rad,vec,hitch,scenario,initial,bodies,corners,collision,clearance,fits,goalMetrics,step,gear,predict,integrate,settings,steeringRatio,roadFromWheel,wheelFromRoad,frontAngles,lessons,demo};
+  const variantIds=['straight','offset','alley','angled','parallel'];
+  // Deterministic, validated practice variations: shift the start along a known route,
+  // mirror the entire course and alter the lane width. Never generate an unchecked course.
+  function variantScenario(id,seed){
+    const base=scenario(id);if(!variantIds.includes(id)||!seed)return base;
+    let n=(Number(seed)>>>0)||1;const rnd=()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};
+    const mirror=rnd()<.5,route=lessons[id].map(x=>[...x]);
+    let prefix=route[0][0]*(.12+.62*rnd());
+    if(route.length>1&&rnd()<.36)prefix=route[0][0]+route[1][0]*(.12+.28*rnd());
+    const q=initial(id,base);q.v=-1.35;
+    let remaining=prefix;
+    while(remaining>1e-7&&route.length){const len=Math.min(remaining,route[0][0]);q.steer=rad(route[0][1]);for(let d=0;d<len-1e-8;d+=.05)integrate(q,Math.min(.05,len-d)/1.35);remaining-=len;route[0][0]-=len;if(route[0][0]<1e-7)route.shift();}
+    const start={x:q.x,y:q.y,theta:q.theta,phi:q.phi},g={...base.goal},cones=base.cones.map(o=>({...o}));
+    const widthDelta=[-.28,0,.34][Math.floor(rnd()*3)];
+    if(g.type==='angled'){
+      const p=vec(g.angle+PI/2);for(const o of cones){const k=Math.sign((o.x-g.x)*p.x+(o.y-g.y)*p.y);o.x+=p.x*k*widthDelta/2;o.y+=p.y*k*widthDelta/2;}g.h+=widthDelta;
+    }else if(id==='alley'){
+      const center=g.x+g.w/2;for(const o of cones)o.x+=Math.sign(o.x-center)*widthDelta/2;g.x-=widthDelta/2;g.w+=widthDelta;
+    }else{
+      const center=g.y+g.h/2;for(const o of cones)o.y+=Math.sign(o.y-center)*widthDelta/2;g.y-=widthDelta/2;g.h+=widthDelta;
+    }
+    if(mirror){start.y=base.world.h-start.y;start.theta=-start.theta;start.phi=-start.phi;g.y=base.world.h-g.y-(g.type==='angled'?0:g.h);g.angle=-g.angle;for(const o of cones)o.y=base.world.h-o.y;for(const step of route)step[1]=-step[1];}
+    const variant={...base,start,goal:g,cones,route,seed:Number(seed)>>>0,mirrored:mirror,widthDelta,variant:true};
+    if(!collision(initial(id,variant),variant)&&!fits(initial(id,variant),variant.goal)&&demo(id,variant))return variant;
+    // A fixed-width fallback still has a different validated start, never an blocked course.
+    if(widthDelta!==0){const fixed={...variant,goal:{...base.goal},cones:base.cones.map(o=>({...o})),widthDelta:0};if(mirror){fixed.goal.y=base.world.h-fixed.goal.y-(fixed.goal.type==='angled'?0:fixed.goal.h);fixed.goal.angle=-fixed.goal.angle;for(const o of fixed.cones)o.y=base.world.h-o.y;}if(!collision(initial(id,fixed),fixed)&&!fits(initial(id,fixed),fixed.goal)&&demo(id,fixed))return fixed;}
+    return base;
+  }
+  return {RAD,D,WORLD,MAX_STEER,clamp,wrap,rad,vec,hitch,scenario,initial,bodies,corners,collision,clearance,clearanceDetail,coachingRisk,fits,goalMetrics,step,gear,predict,integrate,settings,steeringRatio,roadFromWheel,wheelFromRoad,frontAngles,lessons,demo,variantIds,variantScenario};
 });

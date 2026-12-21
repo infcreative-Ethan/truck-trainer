@@ -2,7 +2,7 @@
 'use strict';
 const D=TrainingData,M=TrainingModel,by=id=>document.getElementById(id);
 const key='truck-trainer-v02-progress';
-let progress={learned:[],drive:{},inspection:null,air:null,brake:null,terms:null,couple:null,uncouple:null,quiz:null};
+let progress={learned:[],drive:{},driveHistory:[],inspection:null,air:null,brake:null,terms:null,couple:null,uncouple:null,quiz:null};
 try{const saved=JSON.parse(localStorage.getItem(key)||'null');if(saved)progress={...progress,...saved};}catch(e){}
 function save(){try{localStorage.setItem(key,JSON.stringify(progress));}catch(e){}}
 function speak(text){
@@ -130,8 +130,9 @@ function renderQuiz(){
  const r=by('quiz'),top=header('模拟考试与学习记录','Knowledge & skills practice · 本地保存训练成绩',action('qHome','考试中心')+(qSession&&!qSession.finished?action('qRestart','重新开始'):''));
  if(!qSession){
   const driven=Object.values(progress.drive),doneExam=driven.filter(x=>x.exam).length;
-  r.innerHTML=top+'<div class="two-grid"><div class="panel-card"><h3>CDL 知识题练习</h3><p>原创题库 '+D.quiz.length+' 题 · 中英文、随机顺序与错题解析。</p><div class="category-grid"><button data-quiz="mixed" data-exam="1">综合模拟<small>随机 25 题</small></button><button data-quiz="mixed" data-exam="0">快速练习<small>随机 12 题</small></button>'+['车辆检查','挂接','气刹','驾驶'].map(x=>'<button data-quiz="'+x+'" data-exam="0">'+x+'专项<small>题库内随机练习</small></button>').join('')+'</div><p class="tiny">结果仅供个人复习，题库与正式 CDL 题库不同。</p></div><div class="panel-card"><h3>实操模拟入口</h3><div class="category-grid">'+examLink('车辆检查','全项定位与检查判断','inspection')+examLink('四段气刹','随机故障判断','air')+examLink('挂接顺序','挂接与分离','couple')+examLink('车辆控制','八种训练、无轨迹提示','drive')+'</div><p class="tiny">真实道路考试和口述由人工考官评估，游戏不能代替实车考试。</p></div></div><div class="panel-card" style="margin-top:10px"><h3>本地训练记录</h3><div class="rowline"><span>车辆检查学习</span><b>'+progress.learned.length+'/'+D.items.length+'</b></div><div class="rowline"><span>检查模拟</span><b>'+scoreText(progress.inspection)+'</b></div><div class="rowline"><span>气压制动</span><b>'+scoreText(progress.air)+'</b></div><div class="rowline"><span>挂接 / 分离</span><b>'+scoreText(progress.couple)+' / '+scoreText(progress.uncouple)+'</b></div><div class="rowline"><span>驾驶完成关卡 / 考试模式</span><b>'+driven.length+' / '+doneExam+'</b></div><div class="rowline"><span>知识题最后成绩</span><b>'+scoreText(progress.quiz)+'</b></div></div>'+source;
-  r.querySelector('.two-grid + .panel-card').insertAdjacentHTML('beforeend','<div class="rowline"><span>制动功能</span><b>'+scoreText(progress.brake)+'</b></div><div class="rowline"><span>英文术语</span><b>'+scoreText(progress.terms)+'</b></div>');
+  r.innerHTML=top+'<div class="two-grid"><div class="panel-card"><h3>CDL 知识题练习</h3><p>原创题库 '+D.quiz.length+' 题 · 中英文、随机顺序与错题解析。</p><div class="category-grid"><button data-quiz="mixed" data-exam="1">综合模拟<small>随机 25 题</small></button><button data-quiz="mixed" data-exam="0">快速练习<small>随机 12 题</small></button>'+['车辆检查','挂接','气刹','驾驶'].map(x=>'<button data-quiz="'+x+'" data-exam="0">'+x+'专项<small>题库内随机练习</small></button>').join('')+'</div><p class="tiny">结果仅供个人复习，题库与正式 CDL 题库不同。</p></div><div class="panel-card"><h3>实操模拟入口</h3><div class="category-grid">'+examLink('车辆检查','全项定位与检查判断','inspection')+examLink('四段气刹','随机故障判断','air')+examLink('挂接顺序','挂接与分离','couple')+examLink('车辆控制','十个训练场、无轨迹提示','drive')+'</div><p class="tiny">真实道路考试和口述由人工考官评估，游戏不能代替实车考试。</p></div></div><div class="panel-card" style="margin-top:10px"><h3>本地训练记录</h3><div class="rowline"><span>车辆检查学习</span><b>'+progress.learned.length+'/'+D.items.length+'</b></div><div class="rowline"><span>检查模拟</span><b>'+scoreText(progress.inspection)+'</b></div><div class="rowline"><span>气压制动</span><b>'+scoreText(progress.air)+'</b></div><div class="rowline"><span>挂接 / 分离</span><b>'+scoreText(progress.couple)+' / '+scoreText(progress.uncouple)+'</b></div><div class="rowline"><span>驾驶完成关卡 / 考试模式</span><b>'+driven.length+' / '+doneExam+'</b></div><div class="rowline"><span>知识题最后成绩</span><b>'+scoreText(progress.quiz)+'</b></div></div>'+source;
+  const history=progress.driveHistory||[];
+  r.querySelector('.two-grid + .panel-card').insertAdjacentHTML('beforeend','<div class="rowline"><span>制动功能</span><b>'+scoreText(progress.brake)+'</b></div><div class="rowline"><span>英文术语</span><b>'+scoreText(progress.terms)+'</b></div><div class="rowline"><span>最近完成 · 随机场 / 双镜考试</span><b>'+history.filter(x=>x.variantSeed).length+' / '+history.filter(x=>x.mirrorExam).length+'</b></div><div class="rowline"><span>最近训练镜面时间</span><b>'+Math.round(history.reduce((sum,x)=>sum+(x.mirrorTime||0),0)/60)+' 分钟</b></div>');
   bind(r,'[data-quiz]',el=>newQuiz(el.dataset.quiz,el.dataset.exam==='1'));bind(r,'[data-go]',el=>{
    const to=el.dataset.go;go(to);
    if(to==='inspection')inspectionStart('exam');if(to==='air')newAir(true);if(to==='couple')newCouple('couple',true);if(to==='drive'){if(!examDrive)by('driveExam').click();}
@@ -150,7 +151,7 @@ function renderQuiz(){
 }
 function open(name){if(name==='inspection')renderInspection();else if(name==='air')renderAir();else if(name==='couple')renderCouple();else if(name==='quiz')renderQuiz();}
 function go(name){page(name);open(name);}
-function recordDrive(id,exam,state){progress.drive[id]={exam,contacts:state.contacts,adjustments:state.adjustments,looks:state.looks,duration:state.elapsed,maxArt:state.maxArt,maxSpeed:state.maxSpeed,time:Date.now()};save();}
+function recordDrive(id,exam,state){const entry={id,exam,contacts:state.contacts,adjustments:state.adjustments,looks:state.looks,duration:state.elapsed,maxArt:state.maxArt,maxSpeed:state.maxSpeed,variantSeed:state.variantSeed||0,mirrorTime:state.mirrorTime||0,mirrorExam:!!state.mirrorExam,time:Date.now()};progress.drive[id]=entry;progress.driveHistory=[...(progress.driveHistory||[]),entry].slice(-100);save();}
 window.TrainingUI={open,recordDrive};
 const requested=new URLSearchParams(location.search).get('screen');if(['inspection','air','couple','quiz','guide'].includes(requested))go(requested);
 })();
