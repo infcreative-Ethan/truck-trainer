@@ -63,9 +63,10 @@ public class MainActivity extends Activity {
             View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
     }
     @Override protected void onPause(){super.onPause();if(tts!=null)tts.stop();if(game!=null){game.evaluateJavascript("window.dispatchEvent(new Event('blur'))",null);game.onPause();}}
-    @Override protected void onResume(){super.onResume();if(game!=null)game.onResume();}
+    @Override protected void onResume(){super.onResume();if(game!=null){game.onResume();game.evaluateJavascript("window.dispatchEvent(new Event('focus'))",null);}}
     @Override protected void onDestroy(){if(tts!=null){tts.stop();tts.shutdown();}super.onDestroy();}
     public class SpeechBridge {
+        @JavascriptInterface public void stop(){runOnUiThread(()->{if(tts!=null)tts.stop();});}
         @JavascriptInterface public boolean speak(String phrase){
             if(!ttsReady||phrase==null||phrase.length()>1000||tts==null)return false;
             runOnUiThread(()->{if(ttsReady&&tts!=null)tts.speak(phrase,TextToSpeech.QUEUE_FLUSH,null,"truck-study");});

@@ -67,7 +67,7 @@ function renderInspection(){
  bindInspectionTabs();
 }
 let air=M.newAir(),airExam=false,airWasSaved=false,airMode='pressure',brake=M.newBrake(),brakeSaved=false;
-function newAir(exam=false){airMode='pressure';airExam=exam;const faults=['normal','cutout','leak','warning','emergency'];air=M.newAir(exam?faults[Math.floor(Math.random()*faults.length)]:'normal');airWasSaved=false;renderAir();}
+function newAir(exam=false){SoundDesk.cue('air');airMode='pressure';airExam=exam;const faults=['normal','cutout','leak','warning','emergency'];air=M.newAir(exam?faults[Math.floor(Math.random()*faults.length)]:'normal');airWasSaved=false;renderAir();}
 function gauge(id,label){return '<div class="gauge"><div class="needle" id="needle'+id+'"></div><div class="hub"></div><div class="gvalue" id="psi'+id+'">95</div><div class="glabel">'+label+' · psi</div></div>';}
 function renderAir(){
  if(airMode==='functional'){renderBrake();return;}
@@ -91,7 +91,7 @@ function renderAir(){
  by('toDiag').onclick=()=>lab('air');
  by('airLearn').onclick=()=>newAir(false);by('airExam').onclick=()=>newAir(true);by('airFunctional').onclick=()=>newBrake(false);
 }
-function newBrake(exam){airMode='functional';const types=['normal','tractor','trailer','service'];brake=M.newBrake(exam?types[Math.floor(Math.random()*types.length)]:'normal',exam);brakeSaved=false;renderBrake();}
+function newBrake(exam){SoundDesk.cue('brake');airMode='functional';const types=['normal','tractor','trailer','service'];brake=M.newBrake(exam?types[Math.floor(Math.random()*types.length)]:'normal',exam);brakeSaved=false;renderBrake();}
 function renderBrake(){
  const root=by('air'),b=brake;
  const top=header('制动功能检查','Parking & service brake · 模拟观察及故障判断',action('airBack','气压系统')+action('bLearn','功能练习',b.exam?'':'primary')+action('bExam','随机故障',b.exam?'primary':''));
@@ -111,7 +111,7 @@ function updateAir(){
 }
 setInterval(()=>{if(airMode==='pressure'&&!by('air').hidden&&!air.done){M.airTick(air,.1);updateAir();}},100);
 let cSession=M.newCouple(),cSaved=false;
-function newCouple(mode,exam){cSession=M.newCouple(mode,exam);cSaved=false;renderCouple();}
+function newCouple(mode,exam){SoundDesk.cue(mode);cSession=M.newCouple(mode,exam);cSaved=false;renderCouple();}
 function renderCouple(){
  const r=by('couple'),c=cSession,kind=c.mode==='couple'?'挂接':'分离';
  const top=header('挂车挂接与分离','Coupling & uncoupling · 顺序及检查训练',action('cAttach','挂接学习',c.mode==='couple'&&!c.exam?'primary':'')+action('cDetach','分离学习',c.mode==='uncouple'&&!c.exam?'primary':'')+action('cTest','挂接考试',c.mode==='couple'&&c.exam?'primary':'')+action('cTestDetach','分离考试',c.mode==='uncouple'&&c.exam?'primary':''));
@@ -130,7 +130,7 @@ function renderCouple(){
  by('cAttach').onclick=()=>newCouple('couple',false);by('cDetach').onclick=()=>newCouple('uncouple',false);by('cTest').onclick=()=>newCouple('couple',true);by('cTestDetach').onclick=()=>newCouple('uncouple',true);
 }
 let qSession=null;
-function newQuiz(category='mixed',exam=false){const questions=M.makeQuiz(category,exam?25:12);qSession={category,exam,questions,index:0,rows:[],answer:null,finished:false,saved:false};renderQuiz();}
+function newQuiz(category='mixed',exam=false){SoundDesk.cue('quiz');const questions=M.makeQuiz(category,exam?25:12);qSession={category,exam,questions,index:0,rows:[],answer:null,finished:false,saved:false};renderQuiz();}
 function scoreText(r){if(!r)return '未练习';if(r.points!==undefined)return r.points+'/'+r.total+' 分';return r.steps+' 项 · '+r.errors+' 次错误';}
 function examLink(title,sub,mode){return '<button data-go="'+mode+'">'+title+'<small>'+sub+'</small></button>';}
 function renderQuiz(){
@@ -144,7 +144,7 @@ function renderQuiz(){
   if(progress.labHistory?.length)r.querySelector('.two-grid + .panel-card').insertAdjacentHTML('beforeend','<h3>操作台 · 最近五次</h3>'+progress.labHistory.slice(0,5).map(x=>'<div class="rowline"><span>'+x.name+' · '+new Date(x.time).toLocaleDateString()+'</span><b>'+x.points+'/'+x.total+' · 偏差 '+x.errors+' 次</b></div>').join(''));
   r.querySelector('.two-grid + .panel-card').insertAdjacentHTML('beforeend','<div class="rowline"><span>制动功能</span><b>'+scoreText(progress.brake)+'</b></div><div class="rowline"><span>英文术语</span><b>'+scoreText(progress.terms)+'</b></div><div class="rowline"><span>最近完成 · 随机场 / 双镜考试</span><b>'+history.filter(x=>x.variantSeed).length+' / '+history.filter(x=>x.mirrorExam).length+'</b></div><div class="rowline"><span>最近训练镜面时间</span><b>'+Math.round(history.reduce((sum,x)=>sum+(x.mirrorTime||0),0)/60)+' 分钟</b></div><div class="rowline"><span>绕车检查最近成绩 / 总次数</span><b>'+scoreText(progress.walk)+' / '+(progress.walkHistory||[]).length+' 次</b></div><div class="rowline"><span>最近绕车缺陷发现 / 误报</span><b>'+(progress.walk?progress.walk.found+'/'+progress.walk.defects+' / '+progress.walk.falseFlags:'—')+'</b></div>');
   bind(r,'[data-quiz]',el=>newQuiz(el.dataset.quiz,el.dataset.exam==='1'));bind(r,'[data-go]',el=>{
-   const to=el.dataset.go;if(to==='walk'){iMode='walk';WalkUI.openExam();go('inspection');return;}go(to);
+   const to=el.dataset.go;if(to==='walk'){iMode='walk';WalkUI.openExam();go('inspection');SoundDesk.cue('walk');return;}go(to);
    if(to==='inspection')inspectionStart('exam');if(to==='air')newAir(true);if(to==='couple')newCouple('couple',true);if(to==='drive'){if(!examDrive)by('driveExam').click();}
   });
  }else if(qSession.finished){
@@ -184,7 +184,7 @@ function launchCourse(k,kind){
   }
   by('quiz').scrollTop=0;return qSession;
  }
- if(k==='walk'){iMode='walk';const seed=WalkUI.openExam();go('inspection');by('inspection').scrollTop=0;return seed;}
+ if(k==='walk'){iMode='walk';const seed=WalkUI.openExam();go('inspection');SoundDesk.cue('walk');by('inspection').scrollTop=0;return seed;}
  if(k==='air'||k==='brake'){
   page('air');if(k==='air')newAir(true);else newBrake(true);by('air').scrollTop=0;return k==='air'?air:brake;
  }

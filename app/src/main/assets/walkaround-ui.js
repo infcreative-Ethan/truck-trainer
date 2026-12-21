@@ -7,7 +7,7 @@ const btn=(id,label,css='',disabled=false)=>`<button class="action ${css}" id="$
 const txt=(s)=>String(s).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
 const seed=()=>((Math.random()*4294967295)>>>0)||1;
 const disclaimer='<div class="source-note">原创 2D 教学观察及自定义评分。参考 PennDOT PUB 223 第 2、10M 节；实车检查与考试须遵守适用规定、车辆说明和教练指导。不得将游戏评分或观察结果用于判定真实车辆是否安全。</div>';
-function start(mode='practice',clean=false,reuse=null){session=W.newSession(mode,reuse??seed(),clean);station='cab';selected=W.entries[0].id;confirming=false;reviewAll=false;reviewId=null;if(root)render();}
+function start(mode='practice',clean=false,reuse=null){if(mode==='exam')SoundDesk.cue('walk');session=W.newSession(mode,reuse??seed(),clean);station='cab';selected=W.entries[0].id;confirming=false;reviewAll=false;reviewId=null;if(root)render();}
 function setStation(id){station=id;const all=W.entries.filter(e=>e.station===id);selected=(all.find(e=>!session.answers[e.id])||all[0]).id;render();}
 function select(id){const e=W.byId[id];if(!e)return;selected=id;station=e.station;render();}
 function next(){const index=W.entries.findIndex(e=>e.id===selected);for(let n=1;n<=W.entries.length;n++){const e=W.entries[(index+n)%W.entries.length];if(!session.answers[e.id]){select(e.id);return;}}confirming=true;render();}

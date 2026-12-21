@@ -60,7 +60,7 @@ root.addEventListener('click',e=>{
  else if(k==='again'){if(mode!=='cab')mode=mode==='attach'?'detach':'attach';reset();}
  else if(k==='voice'){api.speak(mode==='cab'?L.tasks[s.index][2]:s.list[s.index].en);return;}
  else if(k==='guide')guided=!guided;
- else if(mode==='cab')L.switchCab(s,k);
+ else if(mode==='cab'){if(L.switchCab(s,k)&&k==='horn'&&s.power)SoundDesk.horn();}
  else if(mode==='air'){
   if(k.startsWith('read')){const i=Number(k.slice(4));if(!s.seen.includes(i))s.seen.push(i);}
   if(k.startsWith('answer'))L.diagnose(s,k.slice(6));

@@ -219,3 +219,42 @@
  #course .levels{grid-template-columns:1fr 1fr}
  .brand{display:none}.topnav{width:100%}
 }
+
+/* Audio desk and touch controls */
+#soundPanel{position:fixed;inset:0;display:grid;place-items:center;z-index:40;background:#05131dd9;padding:8px}
+#soundPanel section{width:min(540px,96vw);max-height:94vh;overflow:auto;touch-action:pan-y;background:#152731;border:1px solid #456875;border-radius:16px;padding:16px;color:#dbe9ed;font-size:13px;box-shadow:0 18px 60px #03090d99}
+.sound-head,.sound-controls label{display:flex;align-items:center;gap:7px}
+.sound-head{font-size:17px;justify-content:space-between;margin-bottom:12px}
+.sound-grid{display:grid;grid-template-columns:1fr 1.32fr;gap:14px}
+.sound-controls{display:flex;flex-direction:column;gap:10px;justify-content:center;align-items:stretch}
+.sound-controls input{accent-color:#75deb1;margin:0}
+.sound-controls input[type=checkbox]{width:20px;height:20px}
+.sound-controls input[type=range]{width:100%;touch-action:none}
+#levelText{margin-left:auto;color:#8af5ca}
+#soundPanel button{padding:7px 12px;font-size:12px}
+#soundPanel #audioClose,#navSound.sound-on{background:#245548;color:#baffd9;border-color:#67bf96}
+.spoken-box{background:#0e1f28;border:1px solid #32505c;padding:12px;border-radius:10px;color:#e3f5fa}
+#spokenEn{font-weight:650;line-height:1.4;font-size:15px}#spokenCn{color:#a5c5ca;font-size:12px}
+#audioStatus{font-size:11px;line-height:1.4;margin-top:12px;color:#a6c0cc}
+#examCaption{position:fixed;z-index:27;left:50%;transform:translateX(-50%);bottom:46px;width:min(61vw,640px);padding:8px 14px;background:#081a23f5;color:#f1faf9;border:1px solid #699992;font-size:13px;line-height:1.3;box-shadow:0 5px 20px #07131766}
+#examCaption small{display:block;color:#99ebc9;margin-top:3px;font-size:12px}
+.wheel{background:radial-gradient(circle,#253a46 54%,transparent 55%),repeating-conic-gradient(#78919f 0 1deg,#15252d 1deg 10deg);box-shadow:inset 0 0 0 3px #20343f,0 3px 9px #020c1255}
+.wheel svg{width:98%;height:98%;transition:none}.wheel:active{border-color:#65d9ab}
+@media(max-height:480px){
+ .wheel{width:min(96px,25vh);height:min(96px,25vh);max-height:none;flex-shrink:0}
+ .side.left>label:first-child,.ratio-label{display:none}
+ .side.left{padding:5px;gap:4px;justify-content:flex-start;overflow:auto}
+ .steerrow button,.centerbtn{min-height:27px;height:27px}
+ .side.left select{min-height:24px;padding:3px}
+ #examCaption{bottom:38px;font-size:11px;padding:5px 8px}#examCaption small{font-size:10px}
+ #soundPanel section{padding:12px}.sound-controls{gap:7px}
+}
+@media(max-height:360px){
+ .side.left{gap:3px}.wheel{width:clamp(74px,calc(100vh - 267px),85px);height:clamp(74px,calc(100vh - 267px),85px)}
+ .steerrow button,.centerbtn{min-height:24px;height:24px}
+ .steerread{font-size:14px}
+}
+@media(max-width:760px){.brand{display:none}.topnav{width:100%;justify-content:space-between}.topnav .navbutton{padding:6px 5px}}
+@media(max-width:640px){.version{display:none}.topnav{gap:2px}.topnav .navbutton{font-size:10px;padding:6px 4px}
+ .footer .buttons button{padding:5px 3px;font-size:9px}
+}

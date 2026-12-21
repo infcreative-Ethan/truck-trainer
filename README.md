@@ -4,7 +4,8 @@ Original offline 2D CDL learning game for a tractor and adjustable semi-trailer.
 
 ## Download Android APK / 安卓安装包
 
-- [Latest: TruckTrainer v0.9.0 APK](downloads/TruckTrainer-v0.9.0.apk) (Android 6.0+, API 23; development-signed)
+- [Latest: TruckTrainer v1.0.0 APK](downloads/TruckTrainer-v1.0.0.apk) (Android 6.0+, API 23; development-signed)
+- [Previous: TruckTrainer v0.9.0 APK](downloads/TruckTrainer-v0.9.0.apk)
 - [Previous: TruckTrainer v0.8.0 APK](downloads/TruckTrainer-v0.8.0.apk)
 - [Previous: TruckTrainer v0.7.0 APK](downloads/TruckTrainer-v0.7.0.apk)
 - [Previous: TruckTrainer v0.6.0 APK](downloads/TruckTrainer-v0.6.0.apk)
@@ -13,6 +14,14 @@ Original offline 2D CDL learning game for a tractor and adjustable semi-trailer.
 - [Previous: TruckTrainer v0.3.0 APK](downloads/TruckTrainer-v0.3.0.apk)
 
 The physics model and browser interactions were tested; physical Android-device testing is still pending. No network permission is required. 下载后可在安卓手机上安装，游戏为离线 2D 学习模拟，不是官方 CDL 考试软件或真实车辆操作指南。
+
+## v1.0.0
+
+- Open 声音 for two independent, opt-in controls. Driving sounds use an offline Web Audio mixer with RPM-dependent harmonics, reverse beeps, air release, low-air warning, indicator clicks and a horn. The volume slider affects these effects only.
+- Original bilingual examiner prompts for all driving scenarios and training modules. Tap 重听指令 to repeat. Automatic speech requires an installed local English TTS voice. Captions still work without one. These are game prompts, not official examiner scripts.
+- Multi-turn touch steering uses the signed angle between consecutive grip vectors, skips the center dead zone, rejects jumps across the hub and handles coalesced touch samples. A short left/right tap makes a fine adjustment and holding ramps up the turning rate. Simultaneous pedal use remains supported.
+- Added cab, mirror, vehicle shadow, pavement, kerb, intersection planting and steering wheel details. Compact landscape layouts were checked at 640×320, 800×360 and 960×480.
+- Browser smoke tests render all six sound types into an offline audio buffer and check peak levels. Speech calls use a test bridge. Actual device playback, voice availability and touch feel need Android testing.
 
 ## v0.9.0
 
@@ -106,6 +115,7 @@ Optional query parameter ?screen=course, lab, inspection, air, couple, quiz, or 
     node tests/rig.test.js
     node tests/backing.test.js
     node tests/course.test.js
+    node tests/sound.test.js
 
 The tests cover rotation conversion and travel limits, turning geometry, proportional pedals, straight parking, all eleven goal-based demonstration routes, all simulated air-brake and functional-brake fault cases, coupling sequences and question banks. tests/ui-smoke-inject.js can be appended to a temporary copy of index.html after the application scripts to test navigation and interaction with an isolated headless browser.
 

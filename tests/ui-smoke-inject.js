@@ -5,6 +5,14 @@
  const click=(selector)=>{const el=document.querySelector(selector);assert(!!el,'missing '+selector);el.click();};
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  try{
+  const renderedSounds=Promise.all(['engine','reverse','low','air','horn','tick'].map(async sound=>{
+    const offline=new OfflineAudioContext(1,24000,24000),bus=TruckAudio.mixer(offline);
+    bus.volume(.5);if(sound==='engine')bus.rpm(1250);else bus.play(sound);
+    const rendered=await offline.startRendering(),channel=rendered.getChannelData(0);
+    const peak=channel.reduce((n,x)=>Math.max(n,Math.abs(x)),0);
+    assert(peak>.005&&peak<1,'audio waveform '+sound+' '+peak);
+      return peak;
+  }));
   click('#navInspection');assert(!document.getElementById('inspection').hidden,'inspection visible');
   click('#inspection [data-group="axle"]');click('#inspection [data-part="tires"]');assert(document.querySelector('#inspection .part-en').textContent==='Tires','tire detail');
   click('#pMark');assert(document.getElementById('pMark').textContent.includes('已掌握'),'learn mark');
@@ -113,6 +121,14 @@
   assert(s.leakDrill,'drill started');for(let i=0;i<750;i++)DriveConsole.tick(1/60);
   assert(s.airLock&&s.park,'pressure interlock');click('#park');assert(s.park,'cannot release at low pressure');
   click('#leakDemo');assert(!s.airLock&&s.park,'reset drill');
+  click('#navSound');assert(!document.getElementById('soundPanel').hidden,'audio desk');
+  const said=[];window.TruckSpeech={speak(text){said.push(text);return true;},stop(){}};
+  if(!document.getElementById('soundVoice').checked)click('#soundVoice');
+  click('#audioRepeat');assert(said.length&&said.at(-1).includes('straight'),'spoken exercise');
+  click('#audioClose');click('.tab[data-id="depot"]');
+  assert(said.at(-1).includes('dock number two')&&!document.getElementById('examCaption').hidden,'examiner caption');
+  click('#examCaption');click('#navSound');click('#soundVoice');click('#audioClose');
+  document.body.dataset.audioPeaks=(await renderedSounds).map(v=>v.toFixed(4)).join(',');
   document.body.dataset.uiResult='UI_TEST_PASS';
  }catch(e){document.body.dataset.uiResult='UI_TEST_FAIL: '+e.message;console.error(e);}
 })();
